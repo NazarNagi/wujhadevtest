@@ -510,6 +510,11 @@ export function deleteMockPaymentMethod(id: string): boolean {
   return true;
 }
 
+// Reset notification store (for testing)
+export function resetMockNotifications(): void {
+  mockNotifications = [];
+}
+
 // Reset all stores (for testing)
 export function resetAllMockStores(): void {
   mockPayments = [];

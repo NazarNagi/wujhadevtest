@@ -15,3 +15,5 @@ export * from './Transaction';
 export * from './WithdrawalRequest';
 export * from './GuideBankAccount';
 export * from './AvailabilitySchedule';
+export * from './Admin';
+export * from './AuditLog';

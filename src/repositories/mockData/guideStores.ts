@@ -405,6 +405,28 @@ export function addMockAvailabilitySchedule(schedule: AvailabilitySchedule): voi
   mockAvailabilitySchedules.push(schedule);
 }
 
+// ================= Individual Reset Functions (for testing) =================
+
+export function resetMockGuideEarnings(): void {
+  mockGuideEarnings = [];
+}
+
+export function resetMockAvailabilitySchedules(): void {
+  mockAvailabilitySchedules = [];
+}
+
+export function resetMockTransactions(): void {
+  mockTransactions = [];
+}
+
+export function resetMockWithdrawalRequests(): void {
+  mockWithdrawalRequests = [];
+}
+
+export function resetMockGuideBankAccounts(): void {
+  mockGuideBankAccounts = [];
+}
+
 // ================= Reset Functions =================
 
 export function resetMockGuideStores(): void {
