@@ -10,3 +10,8 @@ export * from './Ticket';
 export * from './Review';
 export * from './PaymentMethod';
 export * from './Notification';
+export * from './GuideEarnings';
+export * from './Transaction';
+export * from './WithdrawalRequest';
+export * from './GuideBankAccount';
+export * from './AvailabilitySchedule';

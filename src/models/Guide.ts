@@ -1,8 +1,28 @@
 import { User } from './User';
 
 /**
+ * Verification status for guides
+ */
+export enum VerificationStatus {
+  PENDING = 'pending',
+  SUBMITTED = 'submitted',
+  VERIFIED = 'verified',
+  REJECTED = 'rejected',
+}
+
+/**
+ * Social links for guide profile
+ */
+export interface SocialLinks {
+  instagram?: string;
+  twitter?: string;
+  facebook?: string;
+  linkedin?: string;
+  website?: string;
+}
+
+/**
  * Guide entity - extends User with guide-specific fields
- * Note: Detailed implementation in Phase 3
  */
 export interface Guide extends User {
   /** Guide's first name */
@@ -21,8 +41,14 @@ export interface Guide extends User {
   rating: number;
   /** Profile image URL */
   profileImage?: string;
+  /** Cover image URL */
+  coverImage?: string;
   /** Whether the guide is verified */
   isVerified: boolean;
+  /** Verification status */
+  verificationStatus: VerificationStatus;
+  /** Verification documents submitted */
+  verificationDocuments?: string[];
   /** Guide's IBAN for payments */
   iban?: string;
   /** Available hours schedule */
@@ -31,6 +57,16 @@ export interface Guide extends User {
   completedTours: number;
   /** Total review count */
   reviewCount: number;
+  /** Social media links */
+  socialLinks?: SocialLinks;
+  /** Whether email is verified */
+  isEmailVerified: boolean;
+  /** Email verification token */
+  emailVerificationToken?: string;
+  /** Password reset token */
+  resetPasswordToken?: string;
+  /** Password reset token expiry */
+  resetPasswordExpiry?: Date;
 }
 
 /**
@@ -44,4 +80,38 @@ export interface AvailableHours {
       end: string; // HH:mm format
     }[];
   };
+}
+
+/**
+ * Public guide profile (excludes sensitive data)
+ */
+export interface PublicGuideProfile {
+  id: string;
+  firstName: string;
+  lastName: string;
+  bio: string;
+  languages: string[];
+  specialties: string[];
+  hourlyRate: number;
+  rating: number;
+  profileImage?: string;
+  coverImage?: string;
+  isVerified: boolean;
+  completedTours: number;
+  reviewCount: number;
+  socialLinks?: SocialLinks;
+}
+
+/**
+ * Guide profile (for guide's own view, includes more details)
+ */
+export interface GuideProfile extends PublicGuideProfile {
+  email: string;
+  phone: string;
+  verificationStatus: VerificationStatus;
+  availableHours: AvailableHours;
+  iban?: string;
+  isEmailVerified: boolean;
+  createdAt: Date;
+  updatedAt: Date;
 }

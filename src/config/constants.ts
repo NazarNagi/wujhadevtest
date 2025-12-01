@@ -80,6 +80,40 @@ export const REVIEW = {
 };
 
 /**
+ * Platform configuration for guides
+ */
+export const PLATFORM = {
+  /** Platform fee percentage taken from guide earnings */
+  PLATFORM_FEE_PERCENTAGE: 15,
+  /** Minimum withdrawal amount in SAR */
+  MINIMUM_WITHDRAWAL: 100,
+  /** Days to process withdrawal */
+  WITHDRAWAL_PROCESSING_DAYS: 3,
+  /** Days earnings are held before available */
+  EARNINGS_HOLD_DAYS: 7,
+};
+
+/**
+ * Guide constants
+ */
+export const GUIDE = {
+  /** Maximum bio length */
+  MAX_BIO_LENGTH: 2000,
+  /** Maximum languages */
+  MAX_LANGUAGES: 10,
+  /** Maximum specialties */
+  MAX_SPECIALTIES: 10,
+  /** Minimum hourly rate in SAR */
+  MIN_HOURLY_RATE: 50,
+  /** Maximum hourly rate in SAR */
+  MAX_HOURLY_RATE: 2000,
+  /** Maximum trip images */
+  MAX_TRIP_IMAGES: 20,
+  /** Maximum bank accounts */
+  MAX_BANK_ACCOUNTS: 5,
+};
+
+/**
  * KSA Destinations for trips
  */
 export const KSA_DESTINATIONS = [

@@ -1,6 +1,6 @@
 /**
  * Wujha Trip - Tourism App for KSA
- * Phase 1 & 2: Core Domain Models and Tourist Functions
+ * Phase 1, 2 & 3: Core Domain Models, Tourist Functions, and Guide Functions
  */
 
 // Export all models
@@ -11,6 +11,9 @@ export * from './types';
 
 // Export tourist services
 export * as TouristServices from './services/tourist';
+
+// Export guide services
+export * as GuideServices from './services/guide';
 
 // Export shared services
 export * as SharedServices from './services/shared';
