@@ -1,4 +1,4 @@
-import { Guide, AvailableHours } from '../../models/Guide';
+import { Guide, AvailableHours, VerificationStatus } from '../../models/Guide';
 import { UserRole } from '../../types/enums';
 import { generateId } from '../../utils/generators';
 
@@ -13,14 +13,14 @@ const defaultAvailableHours: AvailableHours = {
 };
 
 /**
- * Sample guides data
+ * Sample guides data - mutable for service operations
  */
-export const mockGuides: Guide[] = [
+export let mockGuides: Guide[] = [
   {
     id: 'guide-001',
     email: 'ahmed.almutairi@example.com',
     phone: '+966501234567',
-    password: 'hashed_password_1',
+    password: 'hashed_Password123_1699999999999',
     role: UserRole.GUIDE,
     firstName: 'Ahmed',
     lastName: 'Al-Mutairi',
@@ -30,11 +30,19 @@ export const mockGuides: Guide[] = [
     hourlyRate: 250,
     rating: 4.8,
     profileImage: 'https://example.com/guides/ahmed.jpg',
+    coverImage: 'https://example.com/guides/ahmed-cover.jpg',
     isVerified: true,
+    verificationStatus: VerificationStatus.VERIFIED,
+    verificationDocuments: ['https://example.com/docs/ahmed-id.pdf', 'https://example.com/docs/ahmed-cert.pdf'],
     iban: 'SA0380000000608010167519',
     availableHours: defaultAvailableHours,
     completedTours: 320,
     reviewCount: 156,
+    socialLinks: {
+      instagram: 'ahmed_tours',
+      twitter: 'ahmedtours',
+    },
+    isEmailVerified: true,
     createdAt: new Date('2020-01-15'),
     updatedAt: new Date('2024-01-01'),
   },
@@ -42,7 +50,7 @@ export const mockGuides: Guide[] = [
     id: 'guide-002',
     email: 'fatima.hassan@example.com',
     phone: '+966502345678',
-    password: 'hashed_password_2',
+    password: 'hashed_Password456_1699999999999',
     role: UserRole.GUIDE,
     firstName: 'Fatima',
     lastName: 'Hassan',
@@ -52,11 +60,18 @@ export const mockGuides: Guide[] = [
     hourlyRate: 200,
     rating: 4.9,
     profileImage: 'https://example.com/guides/fatima.jpg',
+    coverImage: 'https://example.com/guides/fatima-cover.jpg',
     isVerified: true,
+    verificationStatus: VerificationStatus.VERIFIED,
+    verificationDocuments: ['https://example.com/docs/fatima-id.pdf'],
     iban: 'SA0380000000608010167520',
     availableHours: defaultAvailableHours,
     completedTours: 245,
     reviewCount: 198,
+    socialLinks: {
+      instagram: 'fatima_foodtours',
+    },
+    isEmailVerified: true,
     createdAt: new Date('2019-06-20'),
     updatedAt: new Date('2024-01-01'),
   },
@@ -64,7 +79,7 @@ export const mockGuides: Guide[] = [
     id: 'guide-003',
     email: 'khalid.abdullah@example.com',
     phone: '+966503456789',
-    password: 'hashed_password_3',
+    password: 'hashed_Password789_1699999999999',
     role: UserRole.GUIDE,
     firstName: 'Khalid',
     lastName: 'Abdullah',
@@ -74,11 +89,19 @@ export const mockGuides: Guide[] = [
     hourlyRate: 300,
     rating: 4.7,
     profileImage: 'https://example.com/guides/khalid.jpg',
+    coverImage: 'https://example.com/guides/khalid-cover.jpg',
     isVerified: true,
+    verificationStatus: VerificationStatus.VERIFIED,
+    verificationDocuments: ['https://example.com/docs/khalid-id.pdf', 'https://example.com/docs/khalid-survival-cert.pdf'],
     iban: 'SA0380000000608010167521',
     availableHours: defaultAvailableHours,
     completedTours: 180,
     reviewCount: 92,
+    socialLinks: {
+      instagram: 'khalid_desert_adventures',
+      website: 'https://khalidadventures.com',
+    },
+    isEmailVerified: true,
     createdAt: new Date('2021-03-10'),
     updatedAt: new Date('2024-01-01'),
   },
@@ -86,7 +109,7 @@ export const mockGuides: Guide[] = [
     id: 'guide-004',
     email: 'sarah.alkhalil@example.com',
     phone: '+966504567890',
-    password: 'hashed_password_4',
+    password: 'hashed_PasswordABC_1699999999999',
     role: UserRole.GUIDE,
     firstName: 'Sarah',
     lastName: 'Al-Khalil',
@@ -96,11 +119,19 @@ export const mockGuides: Guide[] = [
     hourlyRate: 180,
     rating: 4.9,
     profileImage: 'https://example.com/guides/sarah.jpg',
+    coverImage: 'https://example.com/guides/sarah-cover.jpg',
     isVerified: true,
+    verificationStatus: VerificationStatus.VERIFIED,
+    verificationDocuments: ['https://example.com/docs/sarah-id.pdf'],
     iban: 'SA0380000000608010167522',
     availableHours: defaultAvailableHours,
     completedTours: 290,
     reviewCount: 175,
+    socialLinks: {
+      instagram: 'sarah_family_tours',
+      facebook: 'sarahfamilytours',
+    },
+    isEmailVerified: true,
     createdAt: new Date('2020-08-05'),
     updatedAt: new Date('2024-01-01'),
   },
@@ -108,7 +139,7 @@ export const mockGuides: Guide[] = [
     id: 'guide-005',
     email: 'omar.farhan@example.com',
     phone: '+966505678901',
-    password: 'hashed_password_5',
+    password: 'hashed_PasswordDEF_1699999999999',
     role: UserRole.GUIDE,
     firstName: 'Omar',
     lastName: 'Farhan',
@@ -118,11 +149,20 @@ export const mockGuides: Guide[] = [
     hourlyRate: 500,
     rating: 4.6,
     profileImage: 'https://example.com/guides/omar.jpg',
+    coverImage: 'https://example.com/guides/omar-cover.jpg',
     isVerified: true,
+    verificationStatus: VerificationStatus.VERIFIED,
+    verificationDocuments: ['https://example.com/docs/omar-id.pdf', 'https://example.com/docs/omar-luxury-cert.pdf'],
     iban: 'SA0380000000608010167523',
     availableHours: defaultAvailableHours,
     completedTours: 95,
     reviewCount: 48,
+    socialLinks: {
+      instagram: 'omar_luxury_tours',
+      linkedin: 'omarfarhan',
+      website: 'https://omarluxurytours.com',
+    },
+    isEmailVerified: true,
     createdAt: new Date('2022-01-15'),
     updatedAt: new Date('2024-01-01'),
   },
@@ -140,4 +180,72 @@ export function getMockGuides(): Guide[] {
  */
 export function getMockGuideById(id: string): Guide | undefined {
   return mockGuides.find((guide) => guide.id === id);
+}
+
+/**
+ * Get a guide by email
+ */
+export function getMockGuideByEmail(email: string): Guide | undefined {
+  return mockGuides.find(
+    (guide) => guide.email.toLowerCase() === email.toLowerCase()
+  );
+}
+
+/**
+ * Add a new guide
+ */
+export function addMockGuide(guide: Guide): void {
+  mockGuides.push(guide);
+}
+
+/**
+ * Update a guide
+ */
+export function updateMockGuide(id: string, updates: Partial<Guide>): Guide | undefined {
+  const index = mockGuides.findIndex((g) => g.id === id);
+  if (index === -1) return undefined;
+  mockGuides[index] = { ...mockGuides[index], ...updates, updatedAt: new Date() };
+  return mockGuides[index];
+}
+
+/**
+ * Delete a guide
+ */
+export function deleteMockGuide(id: string): boolean {
+  const index = mockGuides.findIndex((g) => g.id === id);
+  if (index === -1) return false;
+  mockGuides.splice(index, 1);
+  return true;
+}
+
+/**
+ * Reset mock guides (for testing)
+ */
+export function resetMockGuides(): void {
+  mockGuides = [
+    {
+      id: 'guide-001',
+      email: 'ahmed.almutairi@example.com',
+      phone: '+966501234567',
+      password: 'hashed_Password123_1699999999999',
+      role: UserRole.GUIDE,
+      firstName: 'Ahmed',
+      lastName: 'Al-Mutairi',
+      bio: 'Experienced guide with 10 years of expertise in historical and cultural tours across Saudi Arabia.',
+      languages: ['Arabic', 'English', 'French'],
+      specialties: ['Historical Tours', 'Cultural Experiences', 'Photography Tours'],
+      hourlyRate: 250,
+      rating: 4.8,
+      profileImage: 'https://example.com/guides/ahmed.jpg',
+      isVerified: true,
+      verificationStatus: VerificationStatus.VERIFIED,
+      iban: 'SA0380000000608010167519',
+      availableHours: defaultAvailableHours,
+      completedTours: 320,
+      reviewCount: 156,
+      isEmailVerified: true,
+      createdAt: new Date('2020-01-15'),
+      updatedAt: new Date('2024-01-01'),
+    },
+  ];
 }

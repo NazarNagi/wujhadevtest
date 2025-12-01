@@ -1,5 +1,8 @@
 import { PaymentMethodType, Currency } from '../enums';
 
+// Export guide DTOs
+export * from './guide';
+
 /**
  * Data transfer object for tourist registration
  */
@@ -222,13 +225,13 @@ export interface PriceBreakdown {
 export interface AvailableSlots {
   guideId: string;
   date: Date;
-  slots: TimeSlot[];
+  slots: AvailableTimeSlot[];
 }
 
 /**
- * Time slot
+ * Time slot with availability status
  */
-export interface TimeSlot {
+export interface AvailableTimeSlot {
   startTime: string;
   endTime: string;
   isAvailable: boolean;

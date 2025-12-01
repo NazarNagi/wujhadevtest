@@ -4,7 +4,7 @@
  */
 
 import { CustomGuideBooking } from '../../models/CustomGuideBooking';
-import { CreateCustomGuideBookingDTO, PriceBreakdown, AvailableSlots, TimeSlot } from '../../types/dto';
+import { CreateCustomGuideBookingDTO, PriceBreakdown, AvailableSlots, AvailableTimeSlot } from '../../types/dto';
 import { BookingStatus, Currency } from '../../types/enums';
 import { getMockGuideById } from '../../repositories/mockData/guides';
 import { getMockTouristById } from '../../repositories/mockData/tourists';
@@ -64,7 +64,7 @@ export async function getGuideAvailability(guideId: string, date: Date): Promise
   });
 
   // Generate time slots based on availability
-  const slots: TimeSlot[] = [];
+  const slots: AvailableTimeSlot[] = [];
   for (const slot of availability.slots) {
     const startHour = parseInt(slot.start.split(':')[0], 10);
     const endHour = parseInt(slot.end.split(':')[0], 10);
