@@ -5,9 +5,22 @@ import { User } from './User';
  */
 export enum VerificationStatus {
   PENDING = 'pending',
+  PENDING_VERIFICATION = 'pending_verification',
   SUBMITTED = 'submitted',
+  DOCUMENTS_REQUESTED = 'documents_requested',
   VERIFIED = 'verified',
   REJECTED = 'rejected',
+}
+
+/**
+ * Document request tracking for guides
+ */
+export interface DocumentRequest {
+  types: string[];
+  message: string;
+  requestedAt: Date;
+  requestedBy: string;
+  deadline?: Date;
 }
 
 /**
@@ -47,6 +60,18 @@ export interface Guide extends User {
   isVerified: boolean;
   /** Verification status */
   verificationStatus: VerificationStatus;
+  /** When verification was submitted */
+  verificationSubmittedAt?: Date;
+  /** When verification was processed */
+  verificationProcessedAt?: Date;
+  /** Who processed the verification (adminId or 'SYSTEM') */
+  verificationProcessedBy?: string;
+  /** Reason for rejection if rejected */
+  rejectionReason?: string;
+  /** When the guide becomes eligible for auto-approval */
+  autoApprovalEligibleAt?: Date;
+  /** Document request tracking */
+  documentRequest?: DocumentRequest;
   /** Verification documents submitted */
   verificationDocuments?: string[];
   /** Guide's IBAN for payments */

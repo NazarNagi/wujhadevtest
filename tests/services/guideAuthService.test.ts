@@ -40,7 +40,13 @@ describe('Guide Authentication Service', () => {
       expect(guide.lastName).toBe('Guide');
       expect(guide.isEmailVerified).toBe(false);
       expect(guide.isVerified).toBe(false);
-      expect(guide.verificationStatus).toBe('pending');
+      expect(guide.verificationStatus).toBe('pending_verification');
+      expect(guide.verificationSubmittedAt).toBeDefined();
+      expect(guide.autoApprovalEligibleAt).toBeDefined();
+      // Auto-approval date should be 7 days from registration
+      const expectedAutoApproval = new Date(guide.verificationSubmittedAt!);
+      expectedAutoApproval.setDate(expectedAutoApproval.getDate() + 7);
+      expect(guide.autoApprovalEligibleAt!.getTime()).toBe(expectedAutoApproval.getTime());
     });
 
     it('should throw error for existing email', async () => {

@@ -8,6 +8,7 @@ import { TripStatus, Currency, BookingStatus } from '../../types/enums';
 import { CreateTripDTO, UpdateTripDTO, TripFilters, TripStats } from '../../types/dto/guide';
 import { Booking } from '../../models/Booking';
 import { Review } from '../../models/Review';
+import { VerificationStatus } from '../../models/Guide';
 import {
   getMockTripById,
   getMockTripsByGuide,
@@ -81,6 +82,14 @@ export async function createTrip(guideId: string, data: CreateTripDTO): Promise<
   const guide = getMockGuideById(guideId);
   if (!guide) {
     throw new TripManagementError('Guide not found', 'GUIDE_NOT_FOUND');
+  }
+
+  // CRITICAL: Only verified guides can create trips
+  if (guide.verificationStatus !== VerificationStatus.VERIFIED) {
+    throw new TripManagementError(
+      'Guide must be verified to create trips. Current status: ' + guide.verificationStatus,
+      'GUIDE_NOT_VERIFIED'
+    );
   }
 
   // Validate trip data
@@ -221,6 +230,14 @@ export async function saveTripAsDraft(guideId: string, data: CreateTripDTO): Pro
     throw new TripManagementError('Guide not found', 'GUIDE_NOT_FOUND');
   }
 
+  // CRITICAL: Only verified guides can save trips as draft
+  if (guide.verificationStatus !== VerificationStatus.VERIFIED) {
+    throw new TripManagementError(
+      'Guide must be verified to create trips. Current status: ' + guide.verificationStatus,
+      'GUIDE_NOT_VERIFIED'
+    );
+  }
+
   const trip: Trip = {
     id: generateId(),
     guideId,
@@ -268,6 +285,18 @@ export async function publishTrip(guideId: string, tripId: string): Promise<Trip
 
   if (trip.guideId !== guideId) {
     throw new TripManagementError('Unauthorized: You do not own this trip', 'UNAUTHORIZED');
+  }
+
+  // CRITICAL: Only verified guides can publish trips
+  const guide = getMockGuideById(guideId);
+  if (!guide) {
+    throw new TripManagementError('Guide not found', 'GUIDE_NOT_FOUND');
+  }
+  if (guide.verificationStatus !== VerificationStatus.VERIFIED) {
+    throw new TripManagementError(
+      'Guide must be verified to publish trips. Current status: ' + guide.verificationStatus,
+      'GUIDE_NOT_VERIFIED'
+    );
   }
 
   if (trip.status === TripStatus.PUBLISHED) {

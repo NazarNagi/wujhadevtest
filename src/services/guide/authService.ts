@@ -18,7 +18,7 @@ import {
 } from '../../repositories/mockData/guideStores';
 import { generateId, generateToken, hashPassword, verifyPassword } from '../../utils/generators';
 import { sendWelcomeEmail, sendPasswordResetEmail, sendEmailVerificationEmail } from '../shared/emailService';
-import { AUTH, PLATFORM } from '../../config/constants';
+import { AUTH, PLATFORM, ADMIN_CONFIG } from '../../config/constants';
 import { isValidEmail, isValidPhone, isValidPassword, isNonEmptyString } from '../../utils/validators';
 import { Currency } from '../../types/enums';
 
@@ -68,6 +68,17 @@ function validateGuideRegistration(data: GuideRegistrationDTO): { isValid: boole
 }
 
 /**
+ * Calculates the auto-approval date for a guide
+ * @param registrationDate - The date of registration
+ * @returns The date when the guide becomes eligible for auto-approval
+ */
+export function calculateAutoApprovalDate(registrationDate: Date): Date {
+  const date = new Date(registrationDate);
+  date.setDate(date.getDate() + ADMIN_CONFIG.AUTO_APPROVAL_DAYS);
+  return date;
+}
+
+/**
  * Registers a new guide
  * @param data - Registration data
  * @returns Created guide object
@@ -99,6 +110,7 @@ export async function registerGuide(data: GuideRegistrationDTO): Promise<Guide> 
 
   // Create new guide
   const verificationToken = generateToken();
+  const now = new Date();
   const guide: Guide = {
     id: generateId(),
     email: data.email.toLowerCase(),
@@ -113,14 +125,16 @@ export async function registerGuide(data: GuideRegistrationDTO): Promise<Guide> 
     hourlyRate: data.hourlyRate || 100,
     rating: 0,
     isVerified: false,
-    verificationStatus: VerificationStatus.PENDING,
+    verificationStatus: VerificationStatus.PENDING_VERIFICATION,
+    verificationSubmittedAt: now,
+    autoApprovalEligibleAt: calculateAutoApprovalDate(now),
     availableHours: defaultAvailableHours,
     completedTours: 0,
     reviewCount: 0,
     isEmailVerified: false,
     emailVerificationToken: verificationToken,
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    createdAt: now,
+    updatedAt: now,
   };
 
   // Save guide

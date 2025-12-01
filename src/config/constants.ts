@@ -114,6 +114,14 @@ export const GUIDE = {
 };
 
 /**
+ * Admin configuration for guide verification
+ */
+export const ADMIN_CONFIG = {
+  /** Days until auto-approval for pending guides */
+  AUTO_APPROVAL_DAYS: 7,
+};
+
+/**
  * KSA Destinations for trips
  */
 export const KSA_DESTINATIONS = [
