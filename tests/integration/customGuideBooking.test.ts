@@ -8,7 +8,7 @@ import { resetAllMockStores } from '../../src/repositories/mockData/stores';
 import { getMockGuideById, getMockGuides } from '../../src/repositories/mockData/guides';
 import { getMockTouristById } from '../../src/repositories/mockData/tourists';
 import { BookingStatus, Currency } from '../../src/types/enums';
-import { CUSTOM_GUIDE_BOOKING, PLATFORM } from '../../src/config/constants';
+import { CUSTOM_GUIDE_BOOKING, PLATFORM, GUIDE } from '../../src/config/constants';
 
 describe('Custom Guide Booking Integration Test', () => {
   beforeEach(() => {
@@ -22,7 +22,7 @@ describe('Custom Guide Booking Integration Test', () => {
       
       guides.forEach(guide => {
         expect(guide.hourlyRate).toBeDefined();
-        expect(guide.hourlyRate).toBeGreaterThanOrEqual(CUSTOM_GUIDE_BOOKING.MIN_HOURS);
+        expect(guide.hourlyRate).toBeGreaterThanOrEqual(GUIDE.MIN_HOURLY_RATE);
       });
     });
 

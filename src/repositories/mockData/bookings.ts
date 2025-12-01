@@ -103,7 +103,7 @@ export let mockBookings: Booking[] = [
 export let mockCustomGuideBookings: CustomGuideBooking[] = [
   {
     id: 'custom-booking-001',
-    bookingReference: 'WJT-CG-001',
+    bookingReference: 'WJ-2024-CG0001',
     guideId: 'guide-001',
     touristId: 'tourist-001',
     startDateTime: new Date('2024-02-20T09:00:00'),
@@ -120,7 +120,7 @@ export let mockCustomGuideBookings: CustomGuideBooking[] = [
   },
   {
     id: 'custom-booking-002',
-    bookingReference: 'WJT-CG-002',
+    bookingReference: 'WJ-2024-CG0002',
     guideId: 'guide-002',
     touristId: 'tourist-003',
     startDateTime: new Date('2024-02-25T17:00:00'),
