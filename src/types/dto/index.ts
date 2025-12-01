@@ -6,6 +6,9 @@ export * from './guide';
 // Export booking lookup DTOs
 export * from './bookingLookup';
 
+// Export admin DTOs
+export * from './admin';
+
 /**
  * Data transfer object for tourist registration
  */

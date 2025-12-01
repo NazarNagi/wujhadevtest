@@ -3,13 +3,14 @@
  * Defines permissions for different actors in the system
  */
 
-export type Actor = 'guest' | 'tourist' | 'guide';
+export type Actor = 'guest' | 'tourist' | 'guide' | 'admin';
 export type Permission = boolean | 'own'; // 'own' means only own resources
 
 export interface AccessRule {
   guest: Permission;
   tourist: Permission;
   guide: Permission;
+  admin: Permission;
 }
 
 /**
@@ -17,81 +18,94 @@ export interface AccessRule {
  */
 export const ACCESS_MATRIX: Record<string, AccessRule> = {
   // Trip Discovery
-  'trip:search':           { guest: true,  tourist: true,  guide: true  },
-  'trip:view_published':   { guest: true,  tourist: true,  guide: true  },
-  'trip:view_draft':       { guest: false, tourist: false, guide: 'own' },
+  'trip:search':           { guest: true,  tourist: true,  guide: true,  admin: true  },
+  'trip:view_published':   { guest: true,  tourist: true,  guide: true,  admin: true  },
+  'trip:view_draft':       { guest: false, tourist: false, guide: 'own', admin: true  },
   
   // Booking
-  'booking:create_guest':  { guest: true,  tourist: false, guide: false },
-  'booking:create':        { guest: false, tourist: true,  guide: false },
-  'booking:lookup':        { guest: true,  tourist: true,  guide: true  },
-  'booking:view_own':      { guest: false, tourist: 'own', guide: 'own' },
-  'booking:cancel_own':    { guest: false, tourist: 'own', guide: 'own' },
-  'booking:confirm':       { guest: false, tourist: false, guide: 'own' },
-  'booking:reject':        { guest: false, tourist: false, guide: 'own' },
-  'booking:complete':      { guest: false, tourist: false, guide: 'own' },
+  'booking:create_guest':  { guest: true,  tourist: false, guide: false, admin: false },
+  'booking:create':        { guest: false, tourist: true,  guide: false, admin: false },
+  'booking:lookup':        { guest: true,  tourist: true,  guide: true,  admin: true  },
+  'booking:view_own':      { guest: false, tourist: 'own', guide: 'own', admin: true  },
+  'booking:cancel_own':    { guest: false, tourist: 'own', guide: 'own', admin: false },
+  'booking:confirm':       { guest: false, tourist: false, guide: 'own', admin: false },
+  'booking:reject':        { guest: false, tourist: false, guide: 'own', admin: false },
+  'booking:complete':      { guest: false, tourist: false, guide: 'own', admin: false },
   
   // Custom Guide Booking
-  'custom_booking:create': { guest: false, tourist: true,  guide: false },
-  'custom_booking:accept': { guest: false, tourist: false, guide: 'own' },
-  'custom_booking:reject': { guest: false, tourist: false, guide: 'own' },
+  'custom_booking:create': { guest: false, tourist: true,  guide: false, admin: false },
+  'custom_booking:accept': { guest: false, tourist: false, guide: 'own', admin: false },
+  'custom_booking:reject': { guest: false, tourist: false, guide: 'own', admin: false },
   
   // Payment
-  'payment:process':       { guest: true,  tourist: true,  guide: false },
-  'payment:save_method':   { guest: false, tourist: true,  guide: true  },
-  'payment:view_methods':  { guest: false, tourist: 'own', guide: 'own' },
+  'payment:process':       { guest: true,  tourist: true,  guide: false, admin: false },
+  'payment:save_method':   { guest: false, tourist: true,  guide: true,  admin: false },
+  'payment:view_methods':  { guest: false, tourist: 'own', guide: 'own', admin: false },
   
   // Invoice & Ticket
-  'invoice:view':          { guest: true,  tourist: 'own', guide: false },
-  'invoice:lookup':        { guest: true,  tourist: true,  guide: true  },
-  'ticket:view':           { guest: true,  tourist: 'own', guide: false },
-  'ticket:lookup':         { guest: true,  tourist: true,  guide: true  },
-  'ticket:validate':       { guest: false, tourist: false, guide: true  },
+  'invoice:view':          { guest: true,  tourist: 'own', guide: false, admin: true  },
+  'invoice:lookup':        { guest: true,  tourist: true,  guide: true,  admin: true  },
+  'ticket:view':           { guest: true,  tourist: 'own', guide: false, admin: true  },
+  'ticket:lookup':         { guest: true,  tourist: true,  guide: true,  admin: true  },
+  'ticket:validate':       { guest: false, tourist: false, guide: true,  admin: true  },
   
   // Guide Trip Management
-  'trip:create':           { guest: false, tourist: false, guide: true  },
-  'trip:update':           { guest: false, tourist: false, guide: 'own' },
-  'trip:delete':           { guest: false, tourist: false, guide: 'own' },
-  'trip:publish':          { guest: false, tourist: false, guide: 'own' },
-  'trip:unpublish':        { guest: false, tourist: false, guide: 'own' },
+  'trip:create':           { guest: false, tourist: false, guide: true,  admin: false },
+  'trip:update':           { guest: false, tourist: false, guide: 'own', admin: false },
+  'trip:delete':           { guest: false, tourist: false, guide: 'own', admin: false },
+  'trip:publish':          { guest: false, tourist: false, guide: 'own', admin: false },
+  'trip:unpublish':        { guest: false, tourist: false, guide: 'own', admin: false },
   
   // Earnings & Payouts (Guide Only)
-  'earnings:view':         { guest: false, tourist: false, guide: 'own' },
-  'earnings:history':      { guest: false, tourist: false, guide: 'own' },
-  'withdrawal:request':    { guest: false, tourist: false, guide: true  },
-  'withdrawal:cancel':     { guest: false, tourist: false, guide: 'own' },
-  'bank_account:add':      { guest: false, tourist: false, guide: true  },
-  'bank_account:view':     { guest: false, tourist: false, guide: 'own' },
-  'bank_account:delete':   { guest: false, tourist: false, guide: 'own' },
+  'earnings:view':         { guest: false, tourist: false, guide: 'own', admin: true  },
+  'earnings:history':      { guest: false, tourist: false, guide: 'own', admin: true  },
+  'withdrawal:request':    { guest: false, tourist: false, guide: true,  admin: false },
+  'withdrawal:cancel':     { guest: false, tourist: false, guide: 'own', admin: false },
+  'bank_account:add':      { guest: false, tourist: false, guide: true,  admin: false },
+  'bank_account:view':     { guest: false, tourist: false, guide: 'own', admin: true  },
+  'bank_account:delete':   { guest: false, tourist: false, guide: 'own', admin: false },
   
   // Reviews
-  'review:create':         { guest: false, tourist: true,  guide: false },
-  'review:update':         { guest: false, tourist: 'own', guide: false },
-  'review:delete':         { guest: false, tourist: 'own', guide: false },
-  'review:respond':        { guest: false, tourist: false, guide: 'own' },
-  'review:view_public':    { guest: true,  tourist: true,  guide: true  },
+  'review:create':         { guest: false, tourist: true,  guide: false, admin: false },
+  'review:update':         { guest: false, tourist: 'own', guide: false, admin: false },
+  'review:delete':         { guest: false, tourist: 'own', guide: false, admin: true  },
+  'review:respond':        { guest: false, tourist: false, guide: 'own', admin: false },
+  'review:view_public':    { guest: true,  tourist: true,  guide: true,  admin: true  },
   
   // Profile
-  'profile:view_public':   { guest: true,  tourist: true,  guide: true  },
-  'profile:view_own':      { guest: false, tourist: 'own', guide: 'own' },
-  'profile:update':        { guest: false, tourist: 'own', guide: 'own' },
+  'profile:view_public':   { guest: true,  tourist: true,  guide: true,  admin: true  },
+  'profile:view_own':      { guest: false, tourist: 'own', guide: 'own', admin: true  },
+  'profile:update':        { guest: false, tourist: 'own', guide: 'own', admin: false },
   
   // Wishlist (Tourist Only)
-  'wishlist:add':          { guest: false, tourist: true,  guide: false },
-  'wishlist:remove':       { guest: false, tourist: true,  guide: false },
-  'wishlist:view':         { guest: false, tourist: 'own', guide: false },
+  'wishlist:add':          { guest: false, tourist: true,  guide: false, admin: false },
+  'wishlist:remove':       { guest: false, tourist: true,  guide: false, admin: false },
+  'wishlist:view':         { guest: false, tourist: 'own', guide: false, admin: false },
   
   // Notifications
-  'notification:view':     { guest: false, tourist: 'own', guide: 'own' },
-  'notification:update':   { guest: false, tourist: 'own', guide: 'own' },
+  'notification:view':     { guest: false, tourist: 'own', guide: 'own', admin: true  },
+  'notification:update':   { guest: false, tourist: 'own', guide: 'own', admin: true  },
   
   // Availability (Guide Only)
-  'availability:set':      { guest: false, tourist: false, guide: 'own' },
-  'availability:view':     { guest: true,  tourist: true,  guide: true  },
+  'availability:set':      { guest: false, tourist: false, guide: 'own', admin: false },
+  'availability:view':     { guest: true,  tourist: true,  guide: true,  admin: true  },
   
   // Dashboard
-  'dashboard:tourist':     { guest: false, tourist: true,  guide: false },
-  'dashboard:guide':       { guest: false, tourist: false, guide: true  },
+  'dashboard:tourist':     { guest: false, tourist: true,  guide: false, admin: true  },
+  'dashboard:guide':       { guest: false, tourist: false, guide: true,  admin: true  },
+  
+  // Admin Authentication
+  'admin:login':                    { guest: false, tourist: false, guide: false, admin: true },
+  
+  // Admin Guide Management
+  'admin:view_guide_applications':  { guest: false, tourist: false, guide: false, admin: true },
+  'admin:approve_guide':            { guest: false, tourist: false, guide: false, admin: true },
+  'admin:reject_guide':             { guest: false, tourist: false, guide: false, admin: true },
+  'admin:request_documents':        { guest: false, tourist: false, guide: false, admin: true },
+  
+  // Admin Audit
+  'admin:view_audit_logs':          { guest: false, tourist: false, guide: false, admin: true },
+  'admin:trigger_auto_approval':    { guest: false, tourist: false, guide: false, admin: true },
 };
 
 /**

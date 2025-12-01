@@ -16,6 +16,18 @@ export const PAGINATION = {
 };
 
 /**
+ * Admin configuration
+ */
+export const ADMIN_CONFIG = {
+  /** Number of days after registration when auto-approval triggers */
+  AUTO_APPROVAL_DAYS: 7,
+  /** Admin session timeout in minutes */
+  SESSION_TIMEOUT_MINUTES: 30,
+  /** Minimum password length for admin accounts */
+  PASSWORD_MIN_LENGTH: 12,
+};
+
+/**
  * Booking constants
  */
 export const BOOKING = {

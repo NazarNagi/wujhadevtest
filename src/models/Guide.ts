@@ -5,9 +5,27 @@ import { User } from './User';
  */
 export enum VerificationStatus {
   PENDING = 'pending',
+  PENDING_VERIFICATION = 'pending_verification',
   SUBMITTED = 'submitted',
+  DOCUMENTS_REQUESTED = 'documents_requested',
   VERIFIED = 'verified',
   REJECTED = 'rejected',
+}
+
+/**
+ * Document request information
+ */
+export interface DocumentRequest {
+  /** Types of documents requested */
+  types: string[];
+  /** Message to the guide explaining what's needed */
+  message: string;
+  /** Timestamp when documents were requested */
+  requestedAt: Date;
+  /** Admin ID who requested the documents */
+  requestedBy: string;
+  /** Optional deadline for document submission */
+  deadline?: Date;
 }
 
 /**
@@ -67,6 +85,18 @@ export interface Guide extends User {
   resetPasswordToken?: string;
   /** Password reset token expiry */
   resetPasswordExpiry?: Date;
+  /** Timestamp when verification documents were submitted */
+  verificationSubmittedAt?: Date;
+  /** Timestamp when verification was processed */
+  verificationProcessedAt?: Date;
+  /** Admin ID who processed the verification */
+  verificationProcessedBy?: string;
+  /** Reason for rejection (if rejected) */
+  rejectionReason?: string;
+  /** Date when auto-approval becomes eligible */
+  autoApprovalEligibleAt?: Date;
+  /** Document request information */
+  documentRequest?: DocumentRequest;
 }
 
 /**
