@@ -55,9 +55,10 @@ describe('Generator Utilities', () => {
   });
 
   describe('generateBookingReference', () => {
-    it('should generate a reference starting with WJT-', () => {
+    it('should generate a reference in the WJ-YYYY-XXXXXX format', () => {
       const reference = generateBookingReference();
-      expect(reference).toMatch(/^WJT-[A-Z0-9]{6}$/);
+      const year = new Date().getFullYear();
+      expect(reference).toMatch(new RegExp(`^WJ-${year}-[A-HJ-NP-Z2-9]{6}$`));
     });
   });
 

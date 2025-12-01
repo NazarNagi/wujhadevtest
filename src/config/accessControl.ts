@@ -1,0 +1,178 @@
+/**
+ * Access Control Matrix
+ * Defines permissions for different actors in the system
+ */
+
+export type Actor = 'guest' | 'tourist' | 'guide';
+export type Permission = boolean | 'own'; // 'own' means only own resources
+
+export interface AccessRule {
+  guest: Permission;
+  tourist: Permission;
+  guide: Permission;
+}
+
+/**
+ * Access control matrix defining permissions for each action by actor type
+ */
+export const ACCESS_MATRIX: Record<string, AccessRule> = {
+  // Trip Discovery
+  'trip:search':           { guest: true,  tourist: true,  guide: true  },
+  'trip:view_published':   { guest: true,  tourist: true,  guide: true  },
+  'trip:view_draft':       { guest: false, tourist: false, guide: 'own' },
+  
+  // Booking
+  'booking:create_guest':  { guest: true,  tourist: false, guide: false },
+  'booking:create':        { guest: false, tourist: true,  guide: false },
+  'booking:lookup':        { guest: true,  tourist: true,  guide: true  },
+  'booking:view_own':      { guest: false, tourist: 'own', guide: 'own' },
+  'booking:cancel_own':    { guest: false, tourist: 'own', guide: 'own' },
+  'booking:confirm':       { guest: false, tourist: false, guide: 'own' },
+  'booking:reject':        { guest: false, tourist: false, guide: 'own' },
+  'booking:complete':      { guest: false, tourist: false, guide: 'own' },
+  
+  // Custom Guide Booking
+  'custom_booking:create': { guest: false, tourist: true,  guide: false },
+  'custom_booking:accept': { guest: false, tourist: false, guide: 'own' },
+  'custom_booking:reject': { guest: false, tourist: false, guide: 'own' },
+  
+  // Payment
+  'payment:process':       { guest: true,  tourist: true,  guide: false },
+  'payment:save_method':   { guest: false, tourist: true,  guide: true  },
+  'payment:view_methods':  { guest: false, tourist: 'own', guide: 'own' },
+  
+  // Invoice & Ticket
+  'invoice:view':          { guest: true,  tourist: 'own', guide: false },
+  'invoice:lookup':        { guest: true,  tourist: true,  guide: true  },
+  'ticket:view':           { guest: true,  tourist: 'own', guide: false },
+  'ticket:lookup':         { guest: true,  tourist: true,  guide: true  },
+  'ticket:validate':       { guest: false, tourist: false, guide: true  },
+  
+  // Guide Trip Management
+  'trip:create':           { guest: false, tourist: false, guide: true  },
+  'trip:update':           { guest: false, tourist: false, guide: 'own' },
+  'trip:delete':           { guest: false, tourist: false, guide: 'own' },
+  'trip:publish':          { guest: false, tourist: false, guide: 'own' },
+  'trip:unpublish':        { guest: false, tourist: false, guide: 'own' },
+  
+  // Earnings & Payouts (Guide Only)
+  'earnings:view':         { guest: false, tourist: false, guide: 'own' },
+  'earnings:history':      { guest: false, tourist: false, guide: 'own' },
+  'withdrawal:request':    { guest: false, tourist: false, guide: true  },
+  'withdrawal:cancel':     { guest: false, tourist: false, guide: 'own' },
+  'bank_account:add':      { guest: false, tourist: false, guide: true  },
+  'bank_account:view':     { guest: false, tourist: false, guide: 'own' },
+  'bank_account:delete':   { guest: false, tourist: false, guide: 'own' },
+  
+  // Reviews
+  'review:create':         { guest: false, tourist: true,  guide: false },
+  'review:update':         { guest: false, tourist: 'own', guide: false },
+  'review:delete':         { guest: false, tourist: 'own', guide: false },
+  'review:respond':        { guest: false, tourist: false, guide: 'own' },
+  'review:view_public':    { guest: true,  tourist: true,  guide: true  },
+  
+  // Profile
+  'profile:view_public':   { guest: true,  tourist: true,  guide: true  },
+  'profile:view_own':      { guest: false, tourist: 'own', guide: 'own' },
+  'profile:update':        { guest: false, tourist: 'own', guide: 'own' },
+  
+  // Wishlist (Tourist Only)
+  'wishlist:add':          { guest: false, tourist: true,  guide: false },
+  'wishlist:remove':       { guest: false, tourist: true,  guide: false },
+  'wishlist:view':         { guest: false, tourist: 'own', guide: false },
+  
+  // Notifications
+  'notification:view':     { guest: false, tourist: 'own', guide: 'own' },
+  'notification:update':   { guest: false, tourist: 'own', guide: 'own' },
+  
+  // Availability (Guide Only)
+  'availability:set':      { guest: false, tourist: false, guide: 'own' },
+  'availability:view':     { guest: true,  tourist: true,  guide: true  },
+  
+  // Dashboard
+  'dashboard:tourist':     { guest: false, tourist: true,  guide: false },
+  'dashboard:guide':       { guest: false, tourist: false, guide: true  },
+};
+
+/**
+ * Check if an actor has permission for an action
+ * @param actor - The type of actor (guest, tourist, guide)
+ * @param action - The action to check permission for
+ * @param resourceOwnerId - The ID of the resource owner (for 'own' permissions)
+ * @param actorId - The ID of the actor performing the action
+ * @returns true if the actor has permission, false otherwise
+ */
+export function hasPermission(
+  actor: Actor,
+  action: string,
+  resourceOwnerId?: string,
+  actorId?: string
+): boolean {
+  const rule = ACCESS_MATRIX[action];
+  if (!rule) return false;
+  
+  const permission = rule[actor];
+  
+  if (permission === true) return true;
+  if (permission === false) return false;
+  if (permission === 'own') {
+    return resourceOwnerId !== undefined && actorId !== undefined && resourceOwnerId === actorId;
+  }
+  
+  return false;
+}
+
+/**
+ * Get all permissions for an actor
+ * @param actor - The type of actor
+ * @returns Array of action names the actor has access to
+ */
+export function getActorPermissions(actor: Actor): string[] {
+  return Object.entries(ACCESS_MATRIX)
+    .filter(([_, rule]) => rule[actor] === true || rule[actor] === 'own')
+    .map(([action]) => action);
+}
+
+/**
+ * Get all actions where actor can only access own resources
+ * @param actor - The type of actor
+ * @returns Array of action names with 'own' permission
+ */
+export function getOwnResourceActions(actor: Actor): string[] {
+  return Object.entries(ACCESS_MATRIX)
+    .filter(([_, rule]) => rule[actor] === 'own')
+    .map(([action]) => action);
+}
+
+/**
+ * Get all actions with public access (all actors allowed)
+ * @returns Array of action names with public access
+ */
+export function getPublicActions(): string[] {
+  return Object.entries(ACCESS_MATRIX)
+    .filter(([_, rule]) => rule.guest === true && rule.tourist === true && rule.guide === true)
+    .map(([action]) => action);
+}
+
+/**
+ * Check if an action requires authentication
+ * @param action - The action to check
+ * @returns true if authentication is required
+ */
+export function requiresAuth(action: string): boolean {
+  const rule = ACCESS_MATRIX[action];
+  if (!rule) return true; // Default to requiring auth for unknown actions
+  return rule.guest === false;
+}
+
+/**
+ * Check if an action requires ownership verification
+ * @param actor - The type of actor
+ * @param action - The action to check
+ * @returns true if ownership must be verified
+ */
+export function requiresOwnership(actor: Actor, action: string): boolean {
+  const rule = ACCESS_MATRIX[action];
+  if (!rule) return false;
+  return rule[actor] === 'own';
+}

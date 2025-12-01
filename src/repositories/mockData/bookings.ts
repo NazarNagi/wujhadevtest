@@ -9,7 +9,7 @@ import { generateBookingReference } from '../../utils/generators';
 export let mockBookings: Booking[] = [
   {
     id: 'booking-001',
-    bookingReference: 'WJT-ABC123',
+    bookingReference: 'WJ-2024-ABC123',
     tripId: 'trip-001',
     guideId: 'guide-001',
     touristId: 'tourist-001',
@@ -26,7 +26,7 @@ export let mockBookings: Booking[] = [
   },
   {
     id: 'booking-002',
-    bookingReference: 'WJT-DEF456',
+    bookingReference: 'WJ-2024-DEF456',
     tripId: 'trip-002',
     guideId: 'guide-002',
     touristId: 'tourist-002',
@@ -42,7 +42,7 @@ export let mockBookings: Booking[] = [
   },
   {
     id: 'booking-003',
-    bookingReference: 'WJT-GHI789',
+    bookingReference: 'WJ-2023-GHI789',
     tripId: 'trip-005',
     guideId: 'guide-004',
     touristId: 'tourist-003',
@@ -58,7 +58,7 @@ export let mockBookings: Booking[] = [
   },
   {
     id: 'booking-004',
-    bookingReference: 'WJT-JKL012',
+    bookingReference: 'WJ-2024-JKL012',
     tripId: 'trip-003',
     guideId: 'guide-003',
     guestInfo: {
@@ -80,7 +80,7 @@ export let mockBookings: Booking[] = [
   },
   {
     id: 'booking-005',
-    bookingReference: 'WJT-MNO345',
+    bookingReference: 'WJ-2024-MNO345',
     tripId: 'trip-001',
     guideId: 'guide-001',
     touristId: 'tourist-002',
@@ -250,7 +250,7 @@ export function resetMockBookings(): void {
   mockBookings = [
     {
       id: 'booking-001',
-      bookingReference: 'WJT-ABC123',
+      bookingReference: 'WJ-2024-ABC123',
       tripId: 'trip-001',
       guideId: 'guide-001',
       touristId: 'tourist-001',
