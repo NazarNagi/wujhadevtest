@@ -1,0 +1,96 @@
+/**
+ * User role types in the system
+ */
+export enum UserRole {
+  TOURIST = 'TOURIST',
+  GUIDE = 'GUIDE',
+  ADMIN = 'ADMIN'
+}
+
+/**
+ * Booking status types
+ */
+export enum BookingStatus {
+  PENDING = 'PENDING',
+  CONFIRMED = 'CONFIRMED',
+  CANCELLED = 'CANCELLED',
+  COMPLETED = 'COMPLETED'
+}
+
+/**
+ * Trip status types
+ */
+export enum TripStatus {
+  DRAFT = 'DRAFT',
+  PUBLISHED = 'PUBLISHED',
+  CANCELLED = 'CANCELLED'
+}
+
+/**
+ * Payment status types
+ */
+export enum PaymentStatus {
+  PENDING = 'PENDING',
+  COMPLETED = 'COMPLETED',
+  FAILED = 'FAILED',
+  REFUNDED = 'REFUNDED'
+}
+
+/**
+ * Payment method types
+ */
+export enum PaymentMethodType {
+  CARD = 'CARD',
+  APPLE_PAY = 'APPLE_PAY',
+  MADA = 'MADA',
+  STC_PAY = 'STC_PAY'
+}
+
+/**
+ * Ticket status types
+ */
+export enum TicketStatus {
+  VALID = 'VALID',
+  USED = 'USED',
+  CANCELLED = 'CANCELLED'
+}
+
+/**
+ * Booking type - trip or custom guide
+ */
+export enum BookingType {
+  TRIP = 'TRIP',
+  CUSTOM_GUIDE = 'CUSTOM_GUIDE'
+}
+
+/**
+ * Notification types
+ */
+export enum NotificationType {
+  BOOKING_CONFIRMED = 'BOOKING_CONFIRMED',
+  BOOKING_CANCELLED = 'BOOKING_CANCELLED',
+  PAYMENT_RECEIVED = 'PAYMENT_RECEIVED',
+  PAYMENT_REFUNDED = 'PAYMENT_REFUNDED',
+  TRIP_REMINDER = 'TRIP_REMINDER',
+  REVIEW_RESPONSE = 'REVIEW_RESPONSE',
+  PROMOTION = 'PROMOTION',
+  SYSTEM = 'SYSTEM'
+}
+
+/**
+ * Currency types
+ */
+export enum Currency {
+  SAR = 'SAR',
+  USD = 'USD'
+}
+
+/**
+ * Refund status types
+ */
+export enum RefundStatus {
+  PENDING = 'PENDING',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
+  PROCESSED = 'PROCESSED'
+}
