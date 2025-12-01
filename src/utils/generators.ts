@@ -78,17 +78,36 @@ export function generateToken(): string {
 
 /**
  * Generates a simple hash for passwords (mock implementation)
- * In production, use bcrypt or similar
+ * 
+ * WARNING: This is a mock implementation for development/testing ONLY.
+ * This function provides NO security - passwords are NOT cryptographically hashed.
+ * For production, replace with bcrypt, argon2, or similar secure hashing:
+ * 
+ * @example
+ * // Production example with bcrypt:
+ * // import bcrypt from 'bcrypt';
+ * // const saltRounds = 10;
+ * // return bcrypt.hashSync(password, saltRounds);
+ * 
+ * @param password - Plain text password
+ * @returns Mock hash (NOT SECURE - development only)
  */
 export function hashPassword(password: string): string {
-  // Simple mock hash - in production use bcrypt
+  // MOCK ONLY - NOT SECURE! Use bcrypt in production
   return `hashed_${password}_${Date.now()}`;
 }
 
 /**
  * Verifies a password against its hash (mock implementation)
+ * 
+ * WARNING: This is a mock implementation for development/testing ONLY.
+ * For production, use bcrypt.compare or similar secure verification.
+ * 
+ * @param password - Plain text password to verify
+ * @param hash - Hash to verify against
+ * @returns true if password matches (mock verification)
  */
 export function verifyPassword(password: string, hash: string): boolean {
-  // Mock verification - in production use bcrypt.compare
+  // MOCK ONLY - NOT SECURE! Use bcrypt.compare in production
   return hash.startsWith(`hashed_${password}_`);
 }

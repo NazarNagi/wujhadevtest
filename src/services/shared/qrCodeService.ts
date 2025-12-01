@@ -1,12 +1,21 @@
 /**
  * QR Code Service - Mock implementation for generating and validating QR codes
+ * 
+ * IMPORTANT: This is a mock implementation for development/testing purposes.
+ * The generated "QR codes" are NOT actual QR code images - they are base64-encoded
+ * JSON data formatted as a data URL. In production, use a library like 'qrcode'
+ * to generate actual scannable QR code images.
  */
 
 /**
  * Generates a QR code for a ticket
+ * 
+ * NOTE: This mock implementation returns base64-encoded JSON data, NOT an actual
+ * QR code image. Replace with a proper QR code library (e.g., 'qrcode') for production.
+ * 
  * @param ticketNumber - The ticket number
  * @param bookingId - The booking ID
- * @returns Base64 encoded QR code image data
+ * @returns Base64 encoded data in data URL format (mock - not a real QR image)
  */
 export function generateQRCode(ticketNumber: string, bookingId: string): string {
   // Mock implementation - In production, use a library like 'qrcode'
@@ -17,8 +26,8 @@ export function generateQRCode(ticketNumber: string, bookingId: string): string 
     timestamp: Date.now(),
   });
 
-  // Return mock base64 QR code data
-  // In production, this would be actual QR code image data
+  // Return mock base64 data (NOT an actual QR code image)
+  // In production, replace with actual QR code generation
   return `data:image/png;base64,${Buffer.from(qrData).toString('base64')}`;
 }
 

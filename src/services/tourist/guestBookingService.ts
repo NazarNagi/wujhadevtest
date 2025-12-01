@@ -8,7 +8,7 @@ import { Payment } from '../../models/Payment';
 import { Invoice } from '../../models/Invoice';
 import { Ticket } from '../../models/Ticket';
 import { CreateGuestBookingDTO, PaymentDTO, PaymentIntent, PaymentResult } from '../../types/dto';
-import { BookingStatus, BookingType, PaymentStatus, TicketStatus, Currency } from '../../types/enums';
+import { BookingStatus, BookingType, PaymentStatus, PaymentMethodType, TicketStatus, Currency } from '../../types/enums';
 import { getMockTripById } from '../../repositories/mockData/trips';
 import { getMockGuideById } from '../../repositories/mockData/guides';
 import {
@@ -155,7 +155,7 @@ export async function processGuestPayment(
   }
 
   // Validate card details if paying by card
-  if (paymentData.method === 'CARD' && paymentData.cardDetails) {
+  if (paymentData.method === PaymentMethodType.CARD && paymentData.cardDetails) {
     const cardValidation = validateCardDetails(paymentData.cardDetails);
     if (!cardValidation.isValid) {
       throw new GuestBookingError(cardValidation.errors.join(', '), 'CARD_VALIDATION_ERROR');
