@@ -89,7 +89,7 @@ describe('Guide Verification Full Flow', () => {
 
       await expect(
         saveTripAsDraft(guide.id, validTripData)
-      ).rejects.toThrow('Guide must be verified to create trips');
+      ).rejects.toThrow('Guide must be verified to save trips as draft');
     });
 
     it('should allow verified guide to create trips', async () => {

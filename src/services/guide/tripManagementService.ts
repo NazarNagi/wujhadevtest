@@ -233,7 +233,7 @@ export async function saveTripAsDraft(guideId: string, data: CreateTripDTO): Pro
   // CRITICAL: Only verified guides can save trips as draft
   if (guide.verificationStatus !== VerificationStatus.VERIFIED) {
     throw new TripManagementError(
-      'Guide must be verified to create trips. Current status: ' + guide.verificationStatus,
+      'Guide must be verified to save trips as draft. Current status: ' + guide.verificationStatus,
       'GUIDE_NOT_VERIFIED'
     );
   }
