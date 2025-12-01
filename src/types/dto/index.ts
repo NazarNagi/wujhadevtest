@@ -3,6 +3,9 @@ import { PaymentMethodType, Currency } from '../enums';
 // Export guide DTOs
 export * from './guide';
 
+// Export booking lookup DTOs
+export * from './bookingLookup';
+
 /**
  * Data transfer object for tourist registration
  */

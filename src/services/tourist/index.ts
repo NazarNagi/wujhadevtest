@@ -13,6 +13,9 @@ export * from './guestBookingService';
 // Registered Tourist Booking Service
 export * from './bookingService';
 
+// Booking Lookup Service
+export * from './bookingLookupService';
+
 // Custom Guide Booking Service
 export * from './customGuideBookingService';
 

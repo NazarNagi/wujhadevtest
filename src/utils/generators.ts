@@ -9,15 +9,17 @@ export function generateId(): string {
 
 /**
  * Generates a booking reference number
- * Format: WJT-XXXXXX (where X is alphanumeric)
+ * Format: WJ-YYYY-XXXXXX (e.g., "WJ-2024-A1B2C3")
  */
 export function generateBookingReference(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let reference = 'WJT-';
+  const prefix = 'WJ';
+  const year = new Date().getFullYear();
+  let random = '';
   for (let i = 0; i < 6; i++) {
-    reference += chars.charAt(Math.floor(Math.random() * chars.length));
+    random += chars.charAt(Math.floor(Math.random() * chars.length));
   }
-  return reference;
+  return `${prefix}-${year}-${random}`;
 }
 
 /**
