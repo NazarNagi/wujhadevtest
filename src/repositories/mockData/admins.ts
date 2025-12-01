@@ -1,14 +1,16 @@
 import { Admin } from '../../models/Admin';
 
 /**
- * Pre-seeded admin account
- * Password: AlbahaDownTown0556242696* (hashed with bcrypt, 10 salt rounds)
+ * Pre-seeded admin account for development and testing
+ * NOTE: This is MOCK DATA for development purposes only.
+ * In production, admin accounts should be created through a secure provisioning process.
+ * The password hash below is a bcrypt hash with 10 salt rounds.
  */
 export let mockAdmins: Admin[] = [
   {
     id: 'admin-001',
     email: 'nazarzomrawi@outlook.com',
-    // Password: AlbahaDownTown0556242696* (hashed with bcrypt, 10 salt rounds)
+    // Bcrypt hash (10 salt rounds) - for development/testing use only
     passwordHash: '$2b$10$RqK3nwTOP/DEsqC5v4jqk.SWheiVqsPuvv4nJ6cb01ma732NvJB.O',
     firstName: 'Platform',
     lastName: 'Admin',
