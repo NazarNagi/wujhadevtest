@@ -49,6 +49,8 @@ export function errorHandler(
     let statusCode = 500;
     switch (serviceError.code) {
       case 'NOT_FOUND':
+      case 'TOURIST_NOT_FOUND':
+      case 'TRIP_NOT_FOUND':
         statusCode = 404;
         break;
       case 'VALIDATION_ERROR':
@@ -58,6 +60,9 @@ export function errorHandler(
       case 'ALREADY_VERIFIED':
       case 'INVALID_PASSWORD':
       case 'WEAK_PASSWORD':
+      case 'TRIP_NOT_AVAILABLE':
+      case 'ALREADY_IN_WISHLIST':
+      case 'NOT_IN_WISHLIST':
         statusCode = 400;
         break;
       case 'UNAUTHORIZED':

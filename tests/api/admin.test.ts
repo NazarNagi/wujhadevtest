@@ -37,7 +37,7 @@ describe('Admin API', () => {
         .post('/api/auth/tourist/login')
         .send({
           email: 'john.smith@example.com',
-          password: 'password123',
+          password: 'Password123',
         });
 
       const res = await request(app)
