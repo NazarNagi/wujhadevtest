@@ -5,8 +5,7 @@ module.exports = {
   roots: ['<rootDir>/tests'],
   testMatch: ['**/*.test.ts'],
   moduleNameMapper: {
-    '^@/(.*)$': '<rootDir>/src/$1',
-    '^uuid$': require.resolve('uuid')
+    '^@/(.*)$': '<rootDir>/src/$1'
   },
   collectCoverageFrom: [
     'src/**/*.ts',
@@ -16,11 +15,8 @@ module.exports = {
   coverageDirectory: 'coverage',
   verbose: true,
   transform: {
-    '^.+\\.tsx?$': ['ts-jest', { useESM: false }],
-    'node_modules/uuid/.+\\.js$': 'babel-jest'
+    '^.+\\.tsx?$': ['ts-jest', { useESM: false }]
   },
-  transformIgnorePatterns: [
-    '/node_modules/(?!uuid)/'
-  ],
+
   extensionsToTreatAsEsm: []
 };
