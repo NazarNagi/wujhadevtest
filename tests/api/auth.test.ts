@@ -161,7 +161,7 @@ describe('Auth API', () => {
         .post('/api/auth/guide/login')
         .send({
           email: 'ahmed.almutairi@example.com',
-          password: 'password123',
+          password: 'Password123',
         });
 
       expect(res.status).toBe(200);
@@ -206,7 +206,7 @@ describe('Auth API', () => {
         .post('/api/auth/tourist/login')
         .send({
           email: 'john.smith@example.com',
-          password: 'password123',
+          password: 'Password123',
         });
 
       const token = loginRes.body.data.token;
@@ -235,7 +235,7 @@ describe('Auth API', () => {
         .post('/api/auth/tourist/login')
         .send({
           email: 'john.smith@example.com',
-          password: 'password123',
+          password: 'Password123',
         });
 
       const token = loginRes.body.data.token;
