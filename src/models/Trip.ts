@@ -52,6 +52,22 @@ export interface Trip {
   categories: string[];
   /** Languages available for this trip */
   languages: string[];
+  /** Whether trip is featured */
+  isFeatured?: boolean;
+  /** Timestamp when trip was featured */
+  featuredAt?: Date;
+  /** Timestamp when featured status expires */
+  featuredUntil?: Date;
+  /** Admin ID who featured the trip */
+  featuredBy?: string;
+  /** Whether trip is suspended */
+  isSuspended?: boolean;
+  /** Timestamp when trip was suspended */
+  suspendedAt?: Date;
+  /** Admin ID who suspended the trip */
+  suspendedBy?: string;
+  /** Reason for suspension */
+  suspensionReason?: string;
 }
 
 /**

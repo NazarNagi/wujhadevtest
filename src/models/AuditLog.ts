@@ -20,7 +20,29 @@ export type AuditAction =
   | 'reject_withdrawal'
   | 'process_withdrawal'
   | 'complete_withdrawal'
-  | 'auto_approve_withdrawal';
+  | 'auto_approve_withdrawal'
+  // Tourist management actions
+  | 'suspend_tourist'
+  | 'reactivate_tourist'
+  | 'delete_tourist'
+  // Guide management actions
+  | 'suspend_guide'
+  | 'reactivate_guide'
+  | 'delete_guide'
+  // Trip management actions
+  | 'suspend_trip'
+  | 'reactivate_trip'
+  | 'delete_trip'
+  | 'feature_trip'
+  | 'unfeature_trip'
+  // Booking management actions
+  | 'cancel_booking'
+  | 'process_refund'
+  // Review moderation actions
+  | 'hide_review'
+  | 'unhide_review'
+  | 'delete_review'
+  | 'dismiss_review_report';
 
 /**
  * Target entity types for audit logs

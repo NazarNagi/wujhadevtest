@@ -97,7 +97,26 @@ export interface Guide extends User {
   autoApprovalEligibleAt?: Date;
   /** Document request information */
   documentRequest?: DocumentRequest;
+  /** Account status */
+  accountStatus?: GuideAccountStatus;
+  /** Timestamp when account was suspended */
+  suspendedAt?: Date;
+  /** Admin ID who suspended the account */
+  suspendedBy?: string;
+  /** Reason for suspension */
+  suspensionReason?: string;
+  /** Timestamp when account was deleted */
+  deletedAt?: Date;
+  /** Admin ID who deleted the account */
+  deletedBy?: string;
+  /** Reason for deletion */
+  deletionReason?: string;
 }
+
+/**
+ * Account status types for guides
+ */
+export type GuideAccountStatus = 'active' | 'suspended' | 'deleted';
 
 /**
  * Guide's available hours by day of week
