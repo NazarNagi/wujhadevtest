@@ -187,9 +187,13 @@ export async function getWithdrawalRequests(
 
 /**
  * Get single withdrawal request details
+ * Returns comprehensive information about a withdrawal including:
+ * - Basic withdrawal request data with masked bank account info
+ * - Associated guide's profile and financial information
+ * - History of previous withdrawals from the same guide
  * @param adminId - Admin ID performing the request
  * @param withdrawalId - Withdrawal ID
- * @returns Withdrawal details
+ * @returns Withdrawal details with guide info and history
  */
 export async function getWithdrawalDetails(
   adminId: string,
@@ -210,10 +214,12 @@ export async function getWithdrawalDetails(
   const earnings = getMockGuideEarnings(withdrawal.guideId);
   const allWithdrawals = getMockWithdrawalRequestsByGuide(withdrawal.guideId);
 
+  // Map base request with masked bank account details
   const baseRequest = mapToAdminWithdrawalRequest(withdrawal);
 
   return {
     ...baseRequest,
+    // Guide information for verification and context
     guide: {
       id: guide.id,
       firstName: guide.firstName,
@@ -225,6 +231,7 @@ export async function getWithdrawalDetails(
       availableBalance: earnings?.availableBalance || 0,
       totalWithdrawn: earnings?.totalWithdrawn || 0,
     },
+    // Previous withdrawal history excluding current request
     previousWithdrawals: allWithdrawals
       .filter((w) => w.id !== withdrawalId)
       .map((w) => ({

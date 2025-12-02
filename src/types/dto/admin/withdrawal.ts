@@ -7,6 +7,8 @@ import { WithdrawalStatus } from '../../../models/WithdrawalRequest';
 
 /**
  * Withdrawal request for admin view (with masked bank details)
+ * Bank account information is masked to protect sensitive data while
+ * still allowing admins to identify the account
  */
 export interface AdminWithdrawalRequest {
   id: string;
@@ -15,6 +17,11 @@ export interface AdminWithdrawalRequest {
   guideEmail: string;
   amount: number;
   currency: string;
+  /**
+   * Bank account details with masked sensitive information
+   * - accountNumber shows only last 4 digits (****1234)
+   * - iban is partially masked for security
+   */
   bankAccount: {
     bankName: string;
     accountNumber: string; // Masked: ****1234
@@ -33,8 +40,11 @@ export interface AdminWithdrawalRequest {
 
 /**
  * Extended withdrawal details with guide info
+ * Provides comprehensive view of a withdrawal request including
+ * guide information and previous withdrawal history
  */
 export interface WithdrawalDetails extends AdminWithdrawalRequest {
+  /** Guide information associated with the withdrawal request */
   guide: {
     id: string;
     firstName: string;
@@ -46,6 +56,7 @@ export interface WithdrawalDetails extends AdminWithdrawalRequest {
     availableBalance: number;
     totalWithdrawn: number;
   };
+  /** History of previous withdrawal requests from the same guide */
   previousWithdrawals: {
     id: string;
     amount: number;
