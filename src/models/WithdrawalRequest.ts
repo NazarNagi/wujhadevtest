@@ -5,6 +5,8 @@ import { Currency } from '../types/enums';
  */
 export enum WithdrawalStatus {
   PENDING = 'pending',
+  APPROVED = 'approved',
+  REJECTED = 'rejected',
   PROCESSING = 'processing',
   COMPLETED = 'completed',
   FAILED = 'failed',
@@ -39,4 +41,25 @@ export interface WithdrawalRequest {
   failureReason?: string;
   /** Transaction reference from bank */
   transactionReference?: string;
+  // Admin processing fields
+  /** Timestamp when approved */
+  approvedAt?: Date;
+  /** Admin ID who approved */
+  approvedBy?: string;
+  /** Timestamp when rejected */
+  rejectedAt?: Date;
+  /** Admin ID who rejected */
+  rejectedBy?: string;
+  /** Rejection reason */
+  rejectionReason?: string;
+  /** Timestamp when processing started */
+  processingStartedAt?: Date;
+  /** Timestamp when completed */
+  completedAt?: Date;
+  /** Admin ID who processed (completed) */
+  processedBy?: string;
+  /** Admin notes */
+  notes?: string;
+  /** Date when auto-approval becomes eligible */
+  autoApprovalEligibleAt?: Date;
 }
