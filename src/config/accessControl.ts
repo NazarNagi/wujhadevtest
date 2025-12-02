@@ -113,6 +113,43 @@ export const ACCESS_MATRIX: Record<string, AccessRule> = {
   'admin:reject_withdrawal':        { guest: false, tourist: false, guide: false, admin: true },
   'admin:process_withdrawal':       { guest: false, tourist: false, guide: false, admin: true },
   'admin:complete_withdrawal':      { guest: false, tourist: false, guide: false, admin: true },
+
+  // Tourist Management (admin only)
+  'admin:view_tourists':            { guest: false, tourist: false, guide: false, admin: true },
+  'admin:view_tourist_details':     { guest: false, tourist: false, guide: false, admin: true },
+  'admin:suspend_tourist':          { guest: false, tourist: false, guide: false, admin: true },
+  'admin:reactivate_tourist':       { guest: false, tourist: false, guide: false, admin: true },
+  'admin:delete_tourist':           { guest: false, tourist: false, guide: false, admin: true },
+
+  // Guide Management (admin only)
+  'admin:view_all_guides':          { guest: false, tourist: false, guide: false, admin: true },
+  'admin:view_guide_details':       { guest: false, tourist: false, guide: false, admin: true },
+  'admin:suspend_guide':            { guest: false, tourist: false, guide: false, admin: true },
+  'admin:reactivate_guide':         { guest: false, tourist: false, guide: false, admin: true },
+  'admin:delete_guide':             { guest: false, tourist: false, guide: false, admin: true },
+
+  // Trip Management (admin only)
+  'admin:view_all_trips':           { guest: false, tourist: false, guide: false, admin: true },
+  'admin:view_trip_details':        { guest: false, tourist: false, guide: false, admin: true },
+  'admin:suspend_trip':             { guest: false, tourist: false, guide: false, admin: true },
+  'admin:reactivate_trip':          { guest: false, tourist: false, guide: false, admin: true },
+  'admin:delete_trip':              { guest: false, tourist: false, guide: false, admin: true },
+  'admin:feature_trip':             { guest: false, tourist: false, guide: false, admin: true },
+  'admin:unfeature_trip':           { guest: false, tourist: false, guide: false, admin: true },
+
+  // Booking Management (admin only)
+  'admin:view_all_bookings':        { guest: false, tourist: false, guide: false, admin: true },
+  'admin:view_booking_details':     { guest: false, tourist: false, guide: false, admin: true },
+  'admin:cancel_booking':           { guest: false, tourist: false, guide: false, admin: true },
+  'admin:process_refund':           { guest: false, tourist: false, guide: false, admin: true },
+
+  // Review Moderation (admin only)
+  'admin:view_all_reviews':         { guest: false, tourist: false, guide: false, admin: true },
+  'admin:view_reported_reviews':    { guest: false, tourist: false, guide: false, admin: true },
+  'admin:hide_review':              { guest: false, tourist: false, guide: false, admin: true },
+  'admin:unhide_review':            { guest: false, tourist: false, guide: false, admin: true },
+  'admin:delete_review':            { guest: false, tourist: false, guide: false, admin: true },
+  'admin:dismiss_review_report':    { guest: false, tourist: false, guide: false, admin: true },
 };
 
 /**
