@@ -15,7 +15,12 @@ export type AuditAction =
   | 'request_documents'
   | 'auto_approve_guide'
   | 'suspend_user'
-  | 'reactivate_user';
+  | 'reactivate_user'
+  | 'approve_withdrawal'
+  | 'reject_withdrawal'
+  | 'process_withdrawal'
+  | 'complete_withdrawal'
+  | 'auto_approve_withdrawal';
 
 /**
  * Target entity types for audit logs

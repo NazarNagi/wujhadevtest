@@ -106,6 +106,20 @@ export const PLATFORM = {
 };
 
 /**
+ * Withdrawal configuration for admin processing
+ */
+export const WITHDRAWAL_CONFIG = {
+  /** Number of days after request when auto-approval triggers */
+  AUTO_APPROVAL_DAYS: 3,
+  /** Minimum withdrawal amount in SAR */
+  MIN_WITHDRAWAL_AMOUNT: 100,
+  /** Maximum withdrawal amount per request in SAR */
+  MAX_WITHDRAWAL_AMOUNT: 50000,
+  /** Daily withdrawal limit per guide in SAR */
+  DAILY_WITHDRAWAL_LIMIT: 100000,
+};
+
+/**
  * Guide constants
  */
 export const GUIDE = {

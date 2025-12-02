@@ -14,3 +14,6 @@ export * from './autoApprovalService';
 
 // Audit Logging
 export * from './auditService';
+
+// Withdrawal Processing
+export * from './withdrawalService';

@@ -106,6 +106,13 @@ export const ACCESS_MATRIX: Record<string, AccessRule> = {
   // Admin Audit
   'admin:view_audit_logs':          { guest: false, tourist: false, guide: false, admin: true },
   'admin:trigger_auto_approval':    { guest: false, tourist: false, guide: false, admin: true },
+  
+  // Admin Withdrawal Management
+  'admin:view_withdrawals':         { guest: false, tourist: false, guide: false, admin: true },
+  'admin:approve_withdrawal':       { guest: false, tourist: false, guide: false, admin: true },
+  'admin:reject_withdrawal':        { guest: false, tourist: false, guide: false, admin: true },
+  'admin:process_withdrawal':       { guest: false, tourist: false, guide: false, admin: true },
+  'admin:complete_withdrawal':      { guest: false, tourist: false, guide: false, admin: true },
 };
 
 /**
