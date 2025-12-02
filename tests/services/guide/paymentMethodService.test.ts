@@ -91,7 +91,7 @@ describe('Guide Payment Method Service', () => {
       const expiredData = {
         ...validPaymentMethodData,
         expiryMonth: '01',
-        expiryYear: '20', // 2-digit year format (2020)
+        expiryYear: '20', // 2-digit year format for year 2020 - should be rejected as expired
       };
       
       await expect(addPaymentMethod(testGuideId, expiredData)).rejects.toThrow(

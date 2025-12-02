@@ -118,8 +118,10 @@ describe('Guide Bank Account Service', () => {
     it('should throw error when max bank accounts reached', async () => {
       // Add accounts up to limit
       for (let i = 0; i < GUIDE.MAX_BANK_ACCOUNTS; i++) {
-        // Generate unique IBANs that pass validation (SA + 2 digits + 18 characters)
-        const uniqueIban = `SA03800000006080101675${(10 + i).toString().padStart(2, '0')}`;
+        // Generate unique valid IBANs (SA + 2 digits + 18 characters = 22 chars total)
+        // Vary the last two digits to create unique IBANs
+        const suffix = (10 + i).toString().padStart(2, '0');
+        const uniqueIban = `SA0380000000608010${suffix}75`;
         addMockGuideBankAccount({
           id: `bank-${i}`,
           guideId: testGuideId,
@@ -132,7 +134,7 @@ describe('Guide Bank Account Service', () => {
         });
       }
 
-      const newAccount = { ...validBankAccountData, iban: 'SA03800000006080101679' };
+      const newAccount = { ...validBankAccountData, iban: 'SA03800000006080109975' };
       await expect(addBankAccount(testGuideId, newAccount)).rejects.toThrow(
         BankAccountError
       );
