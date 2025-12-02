@@ -32,3 +32,6 @@ export * from './bookingManagementService';
 
 // Review Moderation
 export * from './reviewModerationService';
+
+// Dashboard & Analytics
+export * from './dashboardService';

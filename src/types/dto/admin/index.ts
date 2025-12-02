@@ -11,3 +11,4 @@ export * from './guideManagement';
 export * from './tripManagement';
 export * from './bookingManagement';
 export * from './reviewModeration';
+export * from './dashboard';

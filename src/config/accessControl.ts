@@ -150,6 +150,16 @@ export const ACCESS_MATRIX: Record<string, AccessRule> = {
   'admin:unhide_review':            { guest: false, tourist: false, guide: false, admin: true },
   'admin:delete_review':            { guest: false, tourist: false, guide: false, admin: true },
   'admin:dismiss_review_report':    { guest: false, tourist: false, guide: false, admin: true },
+
+  // Admin Dashboard & Analytics
+  'admin:view_dashboard':           { guest: false, tourist: false, guide: false, admin: true },
+  'admin:view_revenue_analytics':   { guest: false, tourist: false, guide: false, admin: true },
+  'admin:view_booking_analytics':   { guest: false, tourist: false, guide: false, admin: true },
+  'admin:view_user_analytics':      { guest: false, tourist: false, guide: false, admin: true },
+  'admin:view_guide_analytics':     { guest: false, tourist: false, guide: false, admin: true },
+  'admin:view_trip_analytics':      { guest: false, tourist: false, guide: false, admin: true },
+  'admin:view_financial_analytics': { guest: false, tourist: false, guide: false, admin: true },
+  'admin:export_reports':           { guest: false, tourist: false, guide: false, admin: true },
 };
 
 /**
