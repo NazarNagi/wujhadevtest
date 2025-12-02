@@ -272,13 +272,15 @@ export async function getDashboardSummary(adminId: string): Promise<DashboardSum
   const { start: currentStart, end: currentEnd } = getDateRangeForPeriod('month');
   const { start: prevStart, end: prevEnd } = getPreviousPeriodRange('month');
 
-  // Calculate current period revenue
+  // Calculate current period revenue - include both COMPLETED and CONFIRMED bookings
   const currentRevenue = bookings
-    .filter((b) => b.status === BookingStatus.COMPLETED && isDateInRange(b.createdAt, currentStart, currentEnd))
+    .filter((b) => (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED) &&
+                   isDateInRange(b.createdAt, currentStart, currentEnd))
     .reduce((sum, b) => sum + b.totalPrice, 0);
 
   const prevRevenue = bookings
-    .filter((b) => b.status === BookingStatus.COMPLETED && isDateInRange(b.createdAt, prevStart, prevEnd))
+    .filter((b) => (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED) &&
+                   isDateInRange(b.createdAt, prevStart, prevEnd))
     .reduce((sum, b) => sum + b.totalPrice, 0);
 
   // Calculate current period bookings
@@ -850,13 +852,14 @@ export async function getGuidePerformanceDistribution(
     };
   });
 
-  // Revenue distribution
+  // Revenue distribution - guides get (100 - platform fee)%
+  const guideRevenuePercentage = (100 - PLATFORM_FEE_PERCENTAGE) / 100;
   const guideRevenues = guides.map((guide) => {
     const guideBookings = bookings.filter(
       (b) => b.guideId === guide.id &&
              (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED)
     );
-    return guideBookings.reduce((sum, b) => sum + b.totalPrice * 0.85, 0); // 85% goes to guide
+    return guideBookings.reduce((sum, b) => sum + b.totalPrice * guideRevenuePercentage, 0);
   });
 
   const revenueRanges = [
@@ -964,7 +967,8 @@ export async function getTripsByDestinationAnalytics(
   const bookings = getMockBookings();
 
   // Group by destination
-  const destinationMap = new Map<string, DestinationStat>();
+  // Use an extended type to track rating sum for proper average calculation
+  const destinationMap = new Map<string, DestinationStat & { ratingSum: number }>();
 
   for (const trip of trips) {
     const tripBookings = bookings.filter(
@@ -979,17 +983,22 @@ export async function getTripsByDestinationAnalytics(
       bookingCount: 0,
       totalRevenue: 0,
       averageRating: 0,
+      ratingSum: 0,
     };
 
     existing.tripCount += 1;
     existing.bookingCount += tripBookings.length;
     existing.totalRevenue += totalRevenue;
-    existing.averageRating = (existing.averageRating * (existing.tripCount - 1) + (trip.rating || 0)) / existing.tripCount;
+    existing.ratingSum += (trip.rating || 0);
+    existing.averageRating = existing.ratingSum / existing.tripCount;
 
     destinationMap.set(trip.destination, existing);
   }
 
-  const destinations = Array.from(destinationMap.values()).sort((a, b) => b.bookingCount - a.bookingCount);
+  // Convert to DestinationStat array without the internal ratingSum field
+  const destinations = Array.from(destinationMap.values())
+    .map(({ ratingSum, ...dest }) => dest)
+    .sort((a, b) => b.bookingCount - a.bookingCount);
 
   // Find top performers
   const mostPopular = destinations.length > 0 
