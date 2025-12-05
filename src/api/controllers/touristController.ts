@@ -72,6 +72,60 @@ export async function getReviews(
   });
 }
 
+export async function createReview(
+  req: AuthenticatedRequest,
+  res: Response<ApiResponse>
+): Promise<void> {
+  const touristId = req.user!.id;
+  const { tripId, guideId, rating, title, comment, images } = req.body;
+
+  const review = await touristReviewService.createReview(touristId, {
+    tripId,
+    guideId,
+    rating,
+    title,
+    comment,
+    images,
+  });
+
+  res.status(201).json({
+    success: true,
+    data: review,
+  });
+}
+
+export async function updateReview(
+  req: AuthenticatedRequest,
+  res: Response<ApiResponse>
+): Promise<void> {
+  const touristId = req.user!.id;
+  const { id } = req.params;
+  const updateData = req.body;
+
+  const review = await touristReviewService.updateReview(touristId, id, updateData);
+
+  res.json({
+    success: true,
+    data: review,
+  });
+}
+
+export async function deleteReview(
+  req: AuthenticatedRequest,
+  res: Response<ApiResponse>
+): Promise<void> {
+  const touristId = req.user!.id;
+  const { id } = req.params;
+
+  await touristReviewService.deleteReview(touristId, id);
+
+  res.json({
+    success: true,
+    data: { message: 'Review deleted successfully' },
+  });
+}
+
+
 // Wishlist endpoints
 export async function getWishlist(
   req: AuthenticatedRequest,

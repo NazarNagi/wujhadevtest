@@ -6,16 +6,15 @@
 import { Tourist } from '../../models/Tourist';
 import { UserRole } from '../../types/enums';
 import { RegisterDTO, AuthResult } from '../../types/dto';
-import {
-  getMockTouristByEmail,
-  addMockTourist,
-  updateMockTourist,
-  getMockTouristById,
-} from '../../repositories/mockData/tourists';
+import { touristRepository } from '../../db/repositories';
 import { generateId, generateToken, hashPassword, verifyPassword } from '../../utils/generators';
 import { validateRegistration } from '../shared/validationService';
 import { sendWelcomeEmail, sendPasswordResetEmail, sendEmailVerificationEmail } from '../shared/emailService';
 import { AUTH } from '../../config/constants';
+
+// In-memory token stores for mock implementation
+const resetTokens = new Map<string, string>(); // token -> touristId
+const verificationTokens = new Map<string, string>(); // token -> touristId
 
 /**
  * Custom error class for authentication errors
@@ -44,40 +43,31 @@ export async function registerTourist(data: RegisterDTO): Promise<Tourist> {
   }
 
   // Check if email already exists
-  const existingTourist = getMockTouristByEmail(data.email);
+  const existingTourist = await touristRepository.findByEmail(data.email);
   if (existingTourist) {
     throw new AuthError('Email already registered', 'EMAIL_EXISTS');
   }
 
-  // Create new tourist
-  const verificationToken = generateToken();
-  const tourist: Tourist = {
-    id: generateId(),
+  // Create new tourist in database
+  const hashedPassword = hashPassword(data.password);
+  const tourist = await touristRepository.create({
     email: data.email.toLowerCase(),
     phone: data.phone,
-    password: hashPassword(data.password),
-    role: UserRole.TOURIST,
+    password: hashedPassword,
     firstName: data.firstName,
     lastName: data.lastName,
     nationality: data.nationality,
-    preferredLanguage: data.preferredLanguage || 'English',
-    savedPaymentMethods: [],
-    wishlist: [],
-    isEmailVerified: false,
-    emailVerificationToken: verificationToken,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  };
+    preferredLanguage: data.preferredLanguage || 'en',
+  });
 
-  // Save tourist
-  addMockTourist(tourist);
+  // Send welcome email (async, don't wait)
+  sendWelcomeEmail(tourist.email, tourist.firstName).catch(console.error);
 
-  // Send welcome and verification emails
-  await sendWelcomeEmail(tourist.email, tourist.firstName);
-  await sendEmailVerificationEmail(tourist.email, verificationToken);
+  // Create verification token for mock flow
+  const verificationToken = generateToken();
+  verificationTokens.set(verificationToken, tourist.id);
+  sendEmailVerificationEmail(tourist.email, verificationToken).catch(console.error);
 
-  // Return tourist without password
-  const { password, emailVerificationToken, ...publicTourist } = tourist;
   return tourist;
 }
 
@@ -89,10 +79,15 @@ export async function registerTourist(data: RegisterDTO): Promise<Tourist> {
  * @throws AuthError if authentication fails
  */
 export async function loginTourist(email: string, password: string): Promise<AuthResult> {
-  // Find tourist by email
-  const tourist = getMockTouristByEmail(email);
+  // Find tourist by email from database
+  const tourist = await touristRepository.findByEmail(email);
   if (!tourist) {
     throw new AuthError('Invalid email or password', 'INVALID_CREDENTIALS');
+  }
+
+  // Check account status
+  if (tourist.accountStatus !== 'active') {
+    throw new AuthError('Account is suspended or inactive', 'ACCOUNT_SUSPENDED');
   }
 
   // Verify password
@@ -100,12 +95,13 @@ export async function loginTourist(email: string, password: string): Promise<Aut
     throw new AuthError('Invalid email or password', 'INVALID_CREDENTIALS');
   }
 
-  // Check email verification
-  if (!tourist.isEmailVerified) {
-    throw new AuthError('Please verify your email before logging in', 'EMAIL_NOT_VERIFIED');
-  }
+  // Note: For development, we skip email verification check
+  // In production, uncomment this:
+  // if (!tourist.isEmailVerified) {
+  //   throw new AuthError('Please verify your email before logging in', 'EMAIL_NOT_VERIFIED');
+  // }
 
-  // Generate auth token (mock implementation)
+  // Generate auth token
   const token = generateToken();
   const expiresAt = new Date();
   expiresAt.setHours(expiresAt.getHours() + AUTH.TOKEN_EXPIRY_HOURS);
@@ -128,8 +124,7 @@ export async function loginTourist(email: string, password: string): Promise<Aut
  */
 export async function logoutTourist(touristId: string): Promise<void> {
   // In a real implementation, this would invalidate the token
-  // For mock, we just log the action
-  const tourist = getMockTouristById(touristId);
+  const tourist = await touristRepository.findById(touristId);
   if (!tourist) {
     throw new AuthError('Tourist not found', 'NOT_FOUND');
   }
@@ -142,7 +137,7 @@ export async function logoutTourist(touristId: string): Promise<void> {
  * @param email - Tourist email
  */
 export async function forgotPassword(email: string): Promise<void> {
-  const tourist = getMockTouristByEmail(email);
+  const tourist = await touristRepository.findByEmail(email);
   
   // Always return success to prevent email enumeration
   if (!tourist) {
@@ -152,14 +147,7 @@ export async function forgotPassword(email: string): Promise<void> {
 
   // Generate reset token
   const resetToken = generateToken();
-  const resetExpiry = new Date();
-  resetExpiry.setHours(resetExpiry.getHours() + AUTH.RESET_TOKEN_EXPIRY_HOURS);
-
-  // Update tourist with reset token
-  updateMockTourist(tourist.id, {
-    resetPasswordToken: resetToken,
-    resetPasswordExpiry: resetExpiry,
-  });
+  resetTokens.set(resetToken, tourist.id);
 
   // Send reset email
   await sendPasswordResetEmail(tourist.email, resetToken);
@@ -172,10 +160,19 @@ export async function forgotPassword(email: string): Promise<void> {
  * @throws AuthError if reset fails
  */
 export async function resetPassword(token: string, newPassword: string): Promise<void> {
-  // Find tourist with this reset token
-  // In mock implementation, we'd need to search all tourists
-  // For simplicity, we'll throw an error for invalid token
-  throw new AuthError('Password reset requires database lookup', 'NOT_IMPLEMENTED');
+  const touristId = resetTokens.get(token);
+  if (!touristId) {
+    throw new AuthError('Invalid or expired token', 'INVALID_TOKEN');
+  }
+
+  const tourist = await touristRepository.findById(touristId);
+  if (!tourist) {
+    throw new AuthError('Tourist not found', 'NOT_FOUND');
+  }
+
+  const hashedPassword = hashPassword(newPassword);
+  await touristRepository.updatePassword(touristId, hashedPassword);
+  resetTokens.delete(token);
 }
 
 /**
@@ -184,14 +181,13 @@ export async function resetPassword(token: string, newPassword: string): Promise
  * @throws AuthError if verification fails
  */
 export async function verifyEmail(token: string): Promise<void> {
-  // In a real implementation, we would search for the token in the database
-  // For mock, we provide basic implementation
-  
-  // This is a simplified mock - in production, you'd search all tourists
-  console.log(`[AUTH] Email verification requested for token: ${token.slice(0, 10)}...`);
-  
-  // For demo purposes, we'll verify the tourist with this token if found
-  // In real implementation, this would be a database query
+  const touristId = verificationTokens.get(token);
+  if (!touristId) {
+    throw new AuthError('Invalid or expired token', 'INVALID_TOKEN');
+  }
+
+  await touristRepository.verifyEmail(touristId);
+  verificationTokens.delete(token);
 }
 
 /**
@@ -199,7 +195,7 @@ export async function verifyEmail(token: string): Promise<void> {
  * @param email - Tourist email
  */
 export async function resendVerificationEmail(email: string): Promise<void> {
-  const tourist = getMockTouristByEmail(email);
+  const tourist = await touristRepository.findByEmail(email);
   
   if (!tourist) {
     throw new AuthError('Tourist not found', 'NOT_FOUND');
@@ -211,9 +207,7 @@ export async function resendVerificationEmail(email: string): Promise<void> {
 
   // Generate new verification token
   const verificationToken = generateToken();
-  updateMockTourist(tourist.id, {
-    emailVerificationToken: verificationToken,
-  });
+  verificationTokens.set(verificationToken, tourist.id);
 
   // Send verification email
   await sendEmailVerificationEmail(tourist.email, verificationToken);

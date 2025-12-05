@@ -20,6 +20,14 @@ router.post(
   asyncHandler(bookingController.createBooking)
 );
 
+// Guest booking creation (no auth required)
+router.post(
+  '/guest',
+  validate(createBookingValidation),
+  asyncHandler(bookingController.createGuestBooking)
+);
+
+
 router.get(
   '/:id',
   authenticate,
@@ -42,6 +50,12 @@ router.get(
   '/:id/ticket',
   authenticate,
   asyncHandler(bookingController.getTicket)
+);
+
+router.get(
+  '/:id/invoice',
+  authenticate,
+  asyncHandler(bookingController.getInvoice)
 );
 
 export default router;

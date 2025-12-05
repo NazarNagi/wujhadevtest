@@ -17,6 +17,9 @@ router.get('/bookings', asyncHandler(touristController.getBookings));
 
 // Review routes
 router.get('/reviews', asyncHandler(touristController.getReviews));
+router.post('/reviews', asyncHandler(touristController.createReview));
+router.put('/reviews/:id', asyncHandler(touristController.updateReview));
+router.delete('/reviews/:id', asyncHandler(touristController.deleteReview));
 
 // Wishlist routes
 router.get('/wishlist', asyncHandler(touristController.getWishlist));

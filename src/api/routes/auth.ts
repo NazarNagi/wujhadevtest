@@ -31,6 +31,17 @@ const loginValidation = [
   body('password').notEmpty().withMessage('Password is required'),
 ];
 
+const passwordResetRequestValidation = [
+  body('email').isEmail().withMessage('Valid email is required'),
+];
+
+const passwordResetConfirmValidation = [
+  body('token').notEmpty().withMessage('Reset token is required'),
+  body('password')
+    .isLength({ min: 8 })
+    .withMessage('Password must be at least 8 characters'),
+];
+
 // Tourist auth routes
 router.post(
   '/tourist/register',
@@ -69,5 +80,22 @@ router.post('/logout', authenticate, asyncHandler(authController.logout));
 
 // Get current user
 router.get('/me', authenticate, asyncHandler(authController.getCurrentUser));
+
+// Password reset
+router.post(
+  '/password-reset/request',
+  validate(passwordResetRequestValidation),
+  asyncHandler(authController.requestPasswordReset)
+);
+
+router.post(
+  '/password-reset/confirm',
+  validate(passwordResetConfirmValidation),
+  asyncHandler(authController.confirmPasswordReset)
+);
+
+// Email verification
+router.post('/verify-email', asyncHandler(authController.verifyEmail));
+router.post('/resend-verification', asyncHandler(authController.resendVerification));
 
 export default router;

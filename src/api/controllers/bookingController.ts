@@ -93,3 +93,42 @@ export async function getTicket(
     data: ticket,
   });
 }
+
+// Create guest booking (no authentication required)
+export async function createGuestBooking(
+  req: AuthenticatedRequest,
+  res: Response<ApiResponse>
+): Promise<void> {
+  const { tripId, numberOfPeople, tripDate, guestInfo, specialRequests } = req.body;
+
+  const booking = await guestBookingService.createGuestBooking({
+    tripId,
+    numberOfPeople,
+    tripDate: new Date(tripDate),
+    guestInfo,
+    specialRequests,
+  });
+
+  res.status(201).json({
+    success: true,
+    data: booking,
+  });
+}
+
+// Get invoice for booking
+export async function getInvoice(
+  req: AuthenticatedRequest,
+  res: Response<ApiResponse>
+): Promise<void> {
+  const { id } = req.params;
+  const userId = req.user?.id || '';
+
+  // For now, return booking details as invoice (can be extended later)
+  const booking = await bookingService.getBookingDetails(userId, id);
+
+  res.json({
+    success: true,
+    data: booking,
+  });
+}
+

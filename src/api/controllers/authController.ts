@@ -292,3 +292,103 @@ export async function getCurrentUser(
     data: userData,
   });
 }
+
+// Password reset request (supports tourist & guide; always returns success to avoid email enumeration)
+export async function requestPasswordReset(
+  req: AuthenticatedRequest,
+  res: Response<ApiResponse>
+): Promise<void> {
+  const { email } = req.body;
+
+  await Promise.allSettled([
+    touristAuthService.forgotPassword(email),
+    guideAuthService.forgotPassword(email),
+  ]);
+
+  res.json({
+    success: true,
+    data: { message: 'If the email exists, a reset link has been sent' },
+  });
+}
+
+// Password reset confirm
+export async function confirmPasswordReset(
+  req: AuthenticatedRequest,
+  res: Response<ApiResponse>
+): Promise<void> {
+  const { token, password } = req.body;
+
+  const results = await Promise.allSettled([
+    touristAuthService.resetPassword(token, password),
+    guideAuthService.resetPassword(token, password),
+  ]);
+
+  const succeeded = results.some((r) => r.status === 'fulfilled');
+  if (!succeeded) {
+    res.status(400).json({
+      success: false,
+      error: { message: 'Invalid or expired token', code: 'INVALID_TOKEN' },
+    });
+    return;
+  }
+
+  res.json({
+    success: true,
+    data: { message: 'Password reset successfully' },
+  });
+}
+
+// Email verification
+export async function verifyEmail(
+  req: AuthenticatedRequest,
+  res: Response<ApiResponse>
+): Promise<void> {
+  const { token } = req.body;
+
+  const results = await Promise.allSettled([
+    touristAuthService.verifyEmail(token),
+    guideAuthService.verifyEmail(token),
+  ]);
+
+  const succeeded = results.some((r) => r.status === 'fulfilled');
+  if (!succeeded) {
+    res.status(400).json({
+      success: false,
+      error: { message: 'Invalid or expired token', code: 'INVALID_TOKEN' },
+    });
+    return;
+  }
+
+  res.json({
+    success: true,
+    data: { message: 'Email verified successfully' },
+  });
+}
+
+// Resend verification email
+export async function resendVerification(
+  req: AuthenticatedRequest,
+  res: Response<ApiResponse>
+): Promise<void> {
+  const { email } = req.body;
+
+  const results = await Promise.allSettled([
+    touristAuthService.resendVerificationEmail(email),
+    guideAuthService.resendVerificationEmail(email),
+  ]);
+
+  const succeeded = results.some((r) => r.status === 'fulfilled');
+  if (!succeeded) {
+    // Still return success to avoid leaking whether an email exists
+    res.json({
+      success: true,
+      data: { message: 'If the email exists, a verification email has been sent' },
+    });
+    return;
+  }
+
+  res.json({
+    success: true,
+    data: { message: 'Verification email sent' },
+  });
+}

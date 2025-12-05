@@ -1,4 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
+import bcrypt from 'bcrypt';
 
 /**
  * Generates a unique ID using UUID v4
@@ -79,37 +80,22 @@ export function generateToken(): string {
 }
 
 /**
- * Generates a simple hash for passwords (mock implementation)
- * 
- * WARNING: This is a mock implementation for development/testing ONLY.
- * This function provides NO security - passwords are NOT cryptographically hashed.
- * For production, replace with bcrypt, argon2, or similar secure hashing:
- * 
- * @example
- * // Production example with bcrypt:
- * // import bcrypt from 'bcrypt';
- * // const saltRounds = 10;
- * // return bcrypt.hashSync(password, saltRounds);
- * 
+ * Generates a secure hash for passwords using bcrypt
  * @param password - Plain text password
- * @returns Mock hash (NOT SECURE - development only)
+ * @returns Bcrypt hash
  */
 export function hashPassword(password: string): string {
-  // MOCK ONLY - NOT SECURE! Use bcrypt in production
-  return `hashed_${password}_${Date.now()}`;
+  const saltRounds = 10;
+  return bcrypt.hashSync(password, saltRounds);
 }
 
 /**
- * Verifies a password against its hash (mock implementation)
- * 
- * WARNING: This is a mock implementation for development/testing ONLY.
- * For production, use bcrypt.compare or similar secure verification.
+ * Verifies a password against its hash using bcrypt
  * 
  * @param password - Plain text password to verify
- * @param hash - Hash to verify against
- * @returns true if password matches (mock verification)
+ * @param hash - Bcrypt hash to verify against
+ * @returns true if password matches
  */
 export function verifyPassword(password: string, hash: string): boolean {
-  // MOCK ONLY - NOT SECURE! Use bcrypt.compare in production
-  return hash.startsWith(`hashed_${password}_`);
+  return bcrypt.compareSync(password, hash);
 }
