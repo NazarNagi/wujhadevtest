@@ -6,6 +6,8 @@
 import * as bcrypt from 'bcrypt';
 import { AdminSession } from '../../models/Admin';
 import { AdminAuthResult } from '../../types/dto/admin/auth';
+import { adminRepository } from '../../db/repositories';
+// Keep mock imports as fallback for non-migrated functions
 import {
   getMockAdminByEmail,
   getMockAdminById,
@@ -44,8 +46,8 @@ export class AdminAuthError extends Error {
  * @returns AdminAuthResult with session token
  */
 export async function loginAdmin(email: string, password: string): Promise<AdminAuthResult> {
-  // Find admin by email
-  const admin = getMockAdminByEmail(email);
+  // Find admin by email from database
+  const admin = await adminRepository.findByEmail(email);
   if (!admin) {
     return {
       success: false,

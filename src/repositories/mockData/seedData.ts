@@ -369,7 +369,7 @@ export const TEST_NOTIFICATIONS = [
   {
     id: 'notif-test-001',
     userId: 'guide-mohammed-001',
-    type: NotificationType.BOOKING_NEW,
+    type: NotificationType.SYSTEM, // Generic notification for new bookings
     title: 'New Booking Request',
     message: 'You have a new booking request for Al-Ula Heritage Tour',
     data: { bookingId: 'booking-pending-001' },

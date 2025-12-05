@@ -1,0 +1,1354 @@
+openapi: 3.0.3
+info:
+  title: Wujha Tourism Platform API
+  description: |
+    Complete REST API for the Wujha Tourism Platform.
+    
+    ## Authentication
+    Most endpoints require JWT Bearer token authentication.
+    
+    ## Actors
+    - **Guest**: Unauthenticated users
+    - **Tourist**: Registered travelers
+    - **Guide**: Verified service providers
+    - **Admin**: System administrators
+  version: 1.0.0
+  contact:
+    name: Wujha API Support
+    email: api@wujha.com
+
+servers:
+  - url: http://localhost:3000/api
+    description: Development server
+  - url: https://api.wujha.com/api
+    description: Production server
+
+tags:
+  - name: Authentication
+    description: User registration and login
+  - name: Trips
+    description: Trip discovery and management
+  - name: Bookings
+    description: Booking operations
+  - name: Tourist
+    description: Tourist profile and features
+  - name: Guide
+    description: Guide profile and management
+  - name: Reviews
+    description: Review operations
+  - name: Admin
+    description: Admin operations
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT authentication token
+
+  schemas:
+    # Base Response
+    ApiResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+        error:
+          $ref: '#/components/schemas/ErrorObject'
+        meta:
+          $ref: '#/components/schemas/PaginationMeta'
+
+    ErrorObject:
+      type: object
+      properties:
+        message:
+          type: string
+        code:
+          type: string
+          enum:
+            - UNAUTHORIZED
+            - FORBIDDEN
+            - NOT_FOUND
+            - VALIDATION_ERROR
+            - INVALID_CREDENTIALS
+            - ALREADY_EXISTS
+            - INSUFFICIENT_BALANCE
+        details:
+          type: object
+
+    PaginationMeta:
+      type: object
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+
+    # Auth
+    AuthUser:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        firstName:
+          type: string
+        lastName:
+          type: string
+        role:
+          type: string
+          enum: [tourist, guide, admin]
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: '#/components/schemas/AuthUser'
+
+    TouristRegisterRequest:
+      type: object
+      required:
+        - email
+        - password
+        - firstName
+        - lastName
+        - phone
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        nationality:
+          type: string
+        preferredLanguage:
+          type: string
+          default: en
+
+    GuideRegisterRequest:
+      type: object
+      required:
+        - email
+        - password
+        - firstName
+        - lastName
+        - phone
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        bio:
+          type: string
+          minLength: 50
+          maxLength: 2000
+        languages:
+          type: array
+          items:
+            type: string
+        specialties:
+          type: array
+          items:
+            type: string
+        hourlyRate:
+          type: number
+          minimum: 50
+          maximum: 2000
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    # Trip
+    MeetingPoint:
+      type: object
+      required:
+        - name
+        - address
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        instructions:
+          type: string
+
+    ItineraryItem:
+      type: object
+      properties:
+        order:
+          type: integer
+        time:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        duration:
+          type: integer
+        location:
+          type: string
+
+    Trip:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        guideId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        destination:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+        durationHours:
+          type: integer
+        durationDays:
+          type: integer
+        maxParticipants:
+          type: integer
+        currentParticipants:
+          type: integer
+        price:
+          type: number
+        currency:
+          type: string
+          enum: [SAR, USD]
+        includedServices:
+          type: array
+          items:
+            type: string
+        excludedServices:
+          type: array
+          items:
+            type: string
+        meetingPoint:
+          $ref: '#/components/schemas/MeetingPoint'
+        itinerary:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItineraryItem'
+        startDates:
+          type: array
+          items:
+            type: string
+            format: date
+        status:
+          type: string
+          enum: [DRAFT, PUBLISHED, CANCELLED]
+        rating:
+          type: number
+        reviewCount:
+          type: integer
+        categories:
+          type: array
+          items:
+            type: string
+        languages:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateTripRequest:
+      type: object
+      required:
+        - title
+        - description
+        - destination
+        - durationHours
+        - maxParticipants
+        - price
+        - includedServices
+        - excludedServices
+        - meetingPoint
+      properties:
+        title:
+          type: string
+          minLength: 5
+          maxLength: 200
+        description:
+          type: string
+          minLength: 50
+        destination:
+          type: string
+        durationHours:
+          type: integer
+          minimum: 1
+        durationDays:
+          type: integer
+        maxParticipants:
+          type: integer
+          minimum: 1
+        price:
+          type: number
+          minimum: 0
+        currency:
+          type: string
+          enum: [SAR, USD]
+          default: SAR
+        includedServices:
+          type: array
+          items:
+            type: string
+        excludedServices:
+          type: array
+          items:
+            type: string
+        meetingPoint:
+          $ref: '#/components/schemas/MeetingPoint'
+        itinerary:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItineraryItem'
+        startDates:
+          type: array
+          items:
+            type: string
+            format: date
+        categories:
+          type: array
+          items:
+            type: string
+        languages:
+          type: array
+          items:
+            type: string
+        images:
+          type: array
+          items:
+            type: string
+
+    # Booking
+    Booking:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        bookingReference:
+          type: string
+        tripId:
+          type: string
+          format: uuid
+        touristId:
+          type: string
+          format: uuid
+        guideId:
+          type: string
+          format: uuid
+        guestInfo:
+          type: object
+          properties:
+            firstName:
+              type: string
+            lastName:
+              type: string
+            email:
+              type: string
+            phone:
+              type: string
+        bookingType:
+          type: string
+          enum: [TRIP, CUSTOM_GUIDE]
+        numberOfPeople:
+          type: integer
+          minimum: 1
+          maximum: 20
+        totalPrice:
+          type: number
+        currency:
+          type: string
+          enum: [SAR, USD]
+        status:
+          type: string
+          enum: [PENDING, CONFIRMED, CANCELLED, COMPLETED]
+        tripDate:
+          type: string
+          format: date
+        specialRequests:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    CreateBookingRequest:
+      type: object
+      required:
+        - tripId
+        - numberOfPeople
+        - tripDate
+      properties:
+        tripId:
+          type: string
+          format: uuid
+        numberOfPeople:
+          type: integer
+          minimum: 1
+          maximum: 20
+        tripDate:
+          type: string
+          format: date
+        specialRequests:
+          type: string
+
+    # Ticket
+    Ticket:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        ticketNumber:
+          type: string
+        qrCode:
+          type: string
+        touristName:
+          type: string
+        tripDetails:
+          type: object
+          properties:
+            tripId:
+              type: string
+            title:
+              type: string
+            destination:
+              type: string
+            duration:
+              type: string
+        tripDate:
+          type: string
+          format: date
+        meetingPoint:
+          type: object
+          properties:
+            name:
+              type: string
+            address:
+              type: string
+            time:
+              type: string
+        status:
+          type: string
+          enum: [VALID, USED, CANCELLED]
+
+    # Review
+    Review:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        touristId:
+          type: string
+          format: uuid
+        tripId:
+          type: string
+          format: uuid
+        guideId:
+          type: string
+          format: uuid
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        title:
+          type: string
+        comment:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+        guideResponse:
+          type: object
+          properties:
+            comment:
+              type: string
+            respondedAt:
+              type: string
+              format: date-time
+        status:
+          type: string
+          enum: [visible, hidden, deleted]
+        createdAt:
+          type: string
+          format: date-time
+
+    CreateReviewRequest:
+      type: object
+      required:
+        - rating
+        - title
+        - comment
+      properties:
+        tripId:
+          type: string
+          format: uuid
+        guideId:
+          type: string
+          format: uuid
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        title:
+          type: string
+        comment:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+          maxItems: 5
+
+    # Guide
+    GuideDashboard:
+      type: object
+      properties:
+        totalTrips:
+          type: integer
+        publishedTrips:
+          type: integer
+        draftTrips:
+          type: integer
+        totalBookings:
+          type: integer
+        pendingBookings:
+          type: integer
+        upcomingBookings:
+          type: integer
+        completedBookings:
+          type: integer
+        totalEarnings:
+          type: number
+        pendingEarnings:
+          type: number
+        availableBalance:
+          type: number
+        averageRating:
+          type: number
+        totalReviews:
+          type: integer
+        unreadNotifications:
+          type: integer
+
+    EarningsSummary:
+      type: object
+      properties:
+        totalEarnings:
+          type: number
+        pendingEarnings:
+          type: number
+        availableBalance:
+          type: number
+        totalWithdrawn:
+          type: number
+        currency:
+          type: string
+
+    WithdrawalRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        guideId:
+          type: string
+          format: uuid
+        amount:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, rejected, processing, completed, failed, cancelled]
+        requestedAt:
+          type: string
+          format: date-time
+
+paths:
+  # Authentication
+  /auth/tourist/register:
+    post:
+      tags: [Authentication]
+      summary: Register a new tourist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TouristRegisterRequest'
+      responses:
+        '201':
+          description: Tourist registered successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/AuthResponse'
+
+  /auth/tourist/login:
+    post:
+      tags: [Authentication]
+      summary: Login as tourist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/AuthResponse'
+
+  /auth/guide/register:
+    post:
+      tags: [Authentication]
+      summary: Register a new guide
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuideRegisterRequest'
+      responses:
+        '201':
+          description: Guide registered successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/AuthResponse'
+
+  /auth/guide/login:
+    post:
+      tags: [Authentication]
+      summary: Login as guide
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+
+  /auth/admin/login:
+    post:
+      tags: [Authentication]
+      summary: Login as admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+
+  /auth/logout:
+    post:
+      tags: [Authentication]
+      summary: Logout current user
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Logged out successfully
+
+  /auth/me:
+    get:
+      tags: [Authentication]
+      summary: Get current user
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Current user data
+
+  # Trips
+  /trips:
+    get:
+      tags: [Trips]
+      summary: Search trips
+      parameters:
+        - name: query
+          in: query
+          schema:
+            type: string
+        - name: destination
+          in: query
+          schema:
+            type: string
+        - name: priceMin
+          in: query
+          schema:
+            type: number
+        - name: priceMax
+          in: query
+          schema:
+            type: number
+        - name: rating
+          in: query
+          schema:
+            type: number
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: List of trips
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Trip'
+
+    post:
+      tags: [Trips]
+      summary: Create a new trip
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTripRequest'
+      responses:
+        '201':
+          description: Trip created
+
+  /trips/featured:
+    get:
+      tags: [Trips]
+      summary: Get featured trips
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Featured trips
+
+  /trips/destinations:
+    get:
+      tags: [Trips]
+      summary: Get available destinations
+      responses:
+        '200':
+          description: List of destinations
+
+  /trips/{id}:
+    get:
+      tags: [Trips]
+      summary: Get trip by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Trip details
+
+    put:
+      tags: [Trips]
+      summary: Update trip
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTripRequest'
+      responses:
+        '200':
+          description: Trip updated
+
+    delete:
+      tags: [Trips]
+      summary: Delete trip
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Trip deleted
+
+  # Bookings
+  /bookings:
+    post:
+      tags: [Bookings]
+      summary: Create booking
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBookingRequest'
+      responses:
+        '201':
+          description: Booking created
+
+  /bookings/{id}:
+    get:
+      tags: [Bookings]
+      summary: Get booking by ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Booking details
+
+  /bookings/reference/{ref}:
+    get:
+      tags: [Bookings]
+      summary: Lookup booking by reference
+      parameters:
+        - name: ref
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: email
+          in: query
+          required: true
+          schema:
+            type: string
+            format: email
+      responses:
+        '200':
+          description: Booking found
+
+  /bookings/{id}/cancel:
+    put:
+      tags: [Bookings]
+      summary: Cancel booking
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: Booking cancelled
+
+  /bookings/{id}/ticket:
+    get:
+      tags: [Bookings]
+      summary: Get ticket for booking
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Ticket details
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Ticket'
+
+  # Reviews
+  /reviews:
+    post:
+      tags: [Reviews]
+      summary: Create review
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReviewRequest'
+      responses:
+        '201':
+          description: Review created
+
+  /reviews/trip/{tripId}:
+    get:
+      tags: [Reviews]
+      summary: Get trip reviews
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Trip reviews
+
+  /reviews/guide/{guideId}:
+    get:
+      tags: [Reviews]
+      summary: Get guide reviews
+      parameters:
+        - name: guideId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Guide reviews
+
+  # Tourist endpoints
+  /tourist/profile:
+    get:
+      tags: [Tourist]
+      summary: Get tourist profile
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Tourist profile
+
+    put:
+      tags: [Tourist]
+      summary: Update tourist profile
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Profile updated
+
+  /tourist/bookings:
+    get:
+      tags: [Tourist]
+      summary: Get tourist bookings
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Tourist bookings
+
+  /tourist/wishlist:
+    get:
+      tags: [Tourist]
+      summary: Get wishlist
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Wishlist items
+
+  /tourist/wishlist/{tripId}:
+    post:
+      tags: [Tourist]
+      summary: Add to wishlist
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '201':
+          description: Added to wishlist
+
+    delete:
+      tags: [Tourist]
+      summary: Remove from wishlist
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Removed from wishlist
+
+  # Guide endpoints
+  /guide/profile:
+    get:
+      tags: [Guide]
+      summary: Get guide profile
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Guide profile
+
+    put:
+      tags: [Guide]
+      summary: Update guide profile
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Profile updated
+
+  /guide/trips:
+    get:
+      tags: [Guide]
+      summary: Get guide's trips
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Guide's trips
+
+  /guide/bookings:
+    get:
+      tags: [Guide]
+      summary: Get guide's bookings
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Guide's bookings
+
+  /guide/bookings/{id}/confirm:
+    put:
+      tags: [Guide]
+      summary: Confirm booking
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Booking confirmed
+
+  /guide/bookings/{id}/complete:
+    put:
+      tags: [Guide]
+      summary: Complete booking
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Booking completed
+
+  /guide/earnings:
+    get:
+      tags: [Guide]
+      summary: Get earnings history
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Earnings transactions
+
+  /guide/earnings/summary:
+    get:
+      tags: [Guide]
+      summary: Get earnings summary
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Earnings summary
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/EarningsSummary'
+
+  /guide/withdrawals:
+    get:
+      tags: [Guide]
+      summary: Get withdrawal history
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Withdrawal history
+
+    post:
+      tags: [Guide]
+      summary: Request withdrawal
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - amount
+              properties:
+                amount:
+                  type: number
+                  minimum: 100
+                  maximum: 50000
+      responses:
+        '201':
+          description: Withdrawal requested
+
+  /guide/dashboard:
+    get:
+      tags: [Guide]
+      summary: Get dashboard stats
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/GuideDashboard'
+
+  # Admin endpoints
+  /admin/guides/pending:
+    get:
+      tags: [Admin]
+      summary: Get pending guide applications
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Pending guides
+
+  /admin/guides/{id}/approve:
+    post:
+      tags: [Admin]
+      summary: Approve guide
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Guide approved
+
+  /admin/guides/{id}/reject:
+    post:
+      tags: [Admin]
+      summary: Reject guide
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: Guide rejected
+
+  /admin/withdrawals/pending:
+    get:
+      tags: [Admin]
+      summary: Get pending withdrawals
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Pending withdrawals
+
+  /admin/withdrawals/{id}/approve:
+    post:
+      tags: [Admin]
+      summary: Approve withdrawal
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Withdrawal approved
+
+  /admin/dashboard:
+    get:
+      tags: [Admin]
+      summary: Get admin dashboard
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Admin dashboard data
+

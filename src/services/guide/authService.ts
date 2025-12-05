@@ -22,6 +22,10 @@ import { AUTH, PLATFORM } from '../../config/constants';
 import { isValidEmail, isValidPhone, isValidPassword, isNonEmptyString } from '../../utils/validators';
 import { Currency } from '../../types/enums';
 
+// In-memory token stores for mock implementation
+const resetTokens = new Map<string, string>(); // token -> guideId
+const verificationTokens = new Map<string, string>(); // token -> guideId
+
 /**
  * Custom error class for guide authentication errors
  */
@@ -157,6 +161,9 @@ export async function registerGuide(data: GuideRegistrationDTO): Promise<Guide> 
   await sendWelcomeEmail(guide.email, guide.firstName);
   await sendEmailVerificationEmail(guide.email, verificationToken);
 
+  // Track verification token for mock flow
+  verificationTokens.set(verificationToken, guide.id);
+
   return guide;
 }
 
@@ -230,14 +237,7 @@ export async function forgotPassword(email: string): Promise<void> {
 
   // Generate reset token
   const resetToken = generateToken();
-  const resetExpiry = new Date();
-  resetExpiry.setHours(resetExpiry.getHours() + AUTH.RESET_TOKEN_EXPIRY_HOURS);
-
-  // Update guide with reset token
-  updateMockGuide(guide.id, {
-    resetPasswordToken: resetToken,
-    resetPasswordExpiry: resetExpiry,
-  });
+  resetTokens.set(resetToken, guide.id);
 
   // Send reset email
   await sendPasswordResetEmail(guide.email, resetToken);
@@ -250,9 +250,19 @@ export async function forgotPassword(email: string): Promise<void> {
  * @throws GuideAuthError if reset fails
  */
 export async function resetPassword(token: string, newPassword: string): Promise<void> {
-  // Find guide with this reset token
-  // In mock implementation, we'd need to search all guides
-  throw new GuideAuthError('Password reset requires database lookup', 'NOT_IMPLEMENTED');
+  const guideId = resetTokens.get(token);
+  if (!guideId) {
+    throw new GuideAuthError('Invalid or expired token', 'INVALID_TOKEN');
+  }
+
+  const guide = getMockGuideById(guideId);
+  if (!guide) {
+    throw new GuideAuthError('Guide not found', 'NOT_FOUND');
+  }
+
+  const hashed = hashPassword(newPassword);
+  updateMockGuide(guideId, { password: hashed, resetPasswordToken: undefined, resetPasswordExpiry: undefined });
+  resetTokens.delete(token);
 }
 
 /**
@@ -261,6 +271,35 @@ export async function resetPassword(token: string, newPassword: string): Promise
  * @throws GuideAuthError if verification fails
  */
 export async function verifyEmail(token: string): Promise<void> {
-  // In a real implementation, we would search for the token in the database
-  console.log(`[AUTH] Guide email verification requested for token: ${token.slice(0, 10)}...`);
+  const guideId = verificationTokens.get(token);
+  if (!guideId) {
+    throw new GuideAuthError('Invalid or expired token', 'INVALID_TOKEN');
+  }
+
+  const guide = getMockGuideById(guideId);
+  if (!guide) {
+    throw new GuideAuthError('Guide not found', 'NOT_FOUND');
+  }
+
+  updateMockGuide(guideId, { isEmailVerified: true, emailVerificationToken: undefined });
+  verificationTokens.delete(token);
+}
+
+/**
+ * Resends email verification
+ */
+export async function resendVerificationEmail(email: string): Promise<void> {
+  const guide = getMockGuideByEmail(email);
+  if (!guide) {
+    throw new GuideAuthError('Guide not found', 'NOT_FOUND');
+  }
+
+  if (guide.isEmailVerified) {
+    throw new GuideAuthError('Email already verified', 'ALREADY_VERIFIED');
+  }
+
+  const verificationToken = generateToken();
+  verificationTokens.set(verificationToken, guide.id);
+  updateMockGuide(guide.id, { emailVerificationToken: verificationToken });
+  await sendEmailVerificationEmail(guide.email, verificationToken);
 }

@@ -9,6 +9,8 @@ export interface AuthenticatedRequest extends Request {
     email: string;
     role: 'tourist' | 'guide' | 'admin';
   };
+  file?: any;
+  files?: any[] | { [fieldname: string]: any[] };
 }
 
 export function authenticate(

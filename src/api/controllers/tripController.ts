@@ -80,6 +80,20 @@ export async function getTripById(
   });
 }
 
+// Public: Get trips by guide
+export async function getTripsByGuidePublic(
+  req: AuthenticatedRequest,
+  res: Response<ApiResponse>
+): Promise<void> {
+  const { id } = req.params;
+  const trips = await tripDiscoveryService.getTripsByGuide(id);
+
+  res.json({
+    success: true,
+    data: trips,
+  });
+}
+
 // Guide: Create trip
 export async function createTrip(
   req: AuthenticatedRequest,
