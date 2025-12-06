@@ -13,14 +13,77 @@ const defaultAvailableHours: AvailableHours = {
 };
 
 /**
+ * Bcrypt hash for password "Test1234!" (10 salt rounds)
+ * Generated using: bcrypt.hashSync('Test1234!', 10)
+ * Verified: bcrypt.compareSync('Test1234!', hash) === true
+ */
+const TEST_PASSWORD_HASH = '$2b$10$pPYx1qaI/eOr6xTzMX0Uge6oDXNC644Extkd8ai5SI9jzzszEvBEm';
+
+/**
  * Sample guides data - mutable for service operations
+ * 
+ * TEST CREDENTIALS:
+ * - Verified Guide: guide@test.com / Test1234!
+ * - Pending Guide: pending.guide@test.com / Test1234!
  */
 export let mockGuides: Guide[] = [
+  // Test guide with known credentials for development/testing (VERIFIED)
+  {
+    id: 'guide-test',
+    email: 'guide@test.com',
+    phone: '+966500000002',
+    password: TEST_PASSWORD_HASH,
+    role: UserRole.GUIDE,
+    firstName: 'Test',
+    lastName: 'Guide',
+    bio: 'This is a test guide account for development and testing purposes. Experienced in cultural and historical tours across Saudi Arabia with a passion for sharing local traditions.',
+    languages: ['Arabic', 'English'],
+    specialties: ['Historical Tours', 'Cultural Experiences'],
+    hourlyRate: 200,
+    rating: 4.5,
+    profileImage: 'https://example.com/guides/test-guide.jpg',
+    isVerified: true,
+    verificationStatus: VerificationStatus.VERIFIED,
+    verificationDocuments: ['https://example.com/docs/test-id.pdf'],
+    availableHours: defaultAvailableHours,
+    completedTours: 50,
+    reviewCount: 25,
+    isEmailVerified: true,
+    accountStatus: 'active',
+    createdAt: new Date('2024-01-01'),
+    updatedAt: new Date('2024-01-01'),
+  },
+  // Pending guide for admin approval testing
+  {
+    id: 'guide-pending',
+    email: 'pending.guide@test.com',
+    phone: '+966500000003',
+    password: TEST_PASSWORD_HASH,
+    role: UserRole.GUIDE,
+    firstName: 'Pending',
+    lastName: 'Guide',
+    bio: 'This is a pending guide account awaiting admin approval. I am passionate about sharing the beauty of Saudi Arabia with tourists from around the world.',
+    languages: ['Arabic', 'English'],
+    specialties: ['Adventure Trips', 'Nature Tours'],
+    hourlyRate: 180,
+    rating: 0,
+    isVerified: false,
+    verificationStatus: VerificationStatus.PENDING,
+    verificationDocuments: ['https://example.com/docs/pending-id.pdf'],
+    verificationSubmittedAt: new Date('2024-01-15'),
+    availableHours: defaultAvailableHours,
+    completedTours: 0,
+    reviewCount: 0,
+    isEmailVerified: true,
+    accountStatus: 'active',
+    createdAt: new Date('2024-01-15'),
+    updatedAt: new Date('2024-01-15'),
+  },
   {
     id: 'guide-001',
     email: 'ahmed.almutairi@example.com',
     phone: '+966501234567',
-    password: 'hashed_Password123_1699999999999',
+    password: TEST_PASSWORD_HASH,
     role: UserRole.GUIDE,
     firstName: 'Ahmed',
     lastName: 'Al-Mutairi',
@@ -43,9 +106,11 @@ export let mockGuides: Guide[] = [
       twitter: 'ahmedtours',
     },
     isEmailVerified: true,
+    accountStatus: 'active',
     createdAt: new Date('2020-01-15'),
     updatedAt: new Date('2024-01-01'),
   },
+
   {
     id: 'guide-002',
     email: 'fatima.hassan@example.com',

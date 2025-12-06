@@ -12,24 +12,29 @@ import { Input } from '@/components/ui/Input';
 import { Card } from '@/components/ui/Card';
 import { useTouristRegister, useGuideRegister } from '@/hooks/api/useAuth';
 
-const touristSchema = z.object({
+const baseSchema = z.object({
   email: z.string().email('Please enter a valid email'),
   password: z.string().min(8, 'Password must be at least 8 characters'),
   confirmPassword: z.string(),
   firstName: z.string().min(2, 'First name is required'),
   lastName: z.string().min(2, 'Last name is required'),
   phone: z.string().min(9, 'Please enter a valid phone number'),
+});
+
+const touristSchema = baseSchema.refine((data) => data.password === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ['confirmPassword'],
+});
+
+const guideSchema = baseSchema.extend({
+  bio: z.string().min(50, 'Bio must be at least 50 characters').optional(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match",
   path: ['confirmPassword'],
 });
 
-const guideSchema = touristSchema.merge(z.object({
-  bio: z.string().min(50, 'Bio must be at least 50 characters').optional(),
-}));
-
-type TouristForm = z.infer<typeof touristSchema>;
-type GuideForm = z.infer<typeof guideSchema>;
+type TouristForm = z.infer<typeof baseSchema>;
+type GuideForm = z.infer<typeof baseSchema> & { bio?: string };
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -174,8 +179,8 @@ export default function RegisterPage() {
                   type="button"
                   onClick={() => setRegisterType('tourist')}
                   className={`flex-1 py-2.5 px-4 rounded-md text-sm font-medium transition-all ${registerType === 'tourist'
-                      ? 'bg-white text-primary-700 shadow-sm'
-                      : 'text-gray-600 hover:text-gray-900'
+                    ? 'bg-white text-primary-700 shadow-sm'
+                    : 'text-gray-600 hover:text-gray-900'
                     }`}
                 >
                   As Tourist
@@ -184,8 +189,8 @@ export default function RegisterPage() {
                   type="button"
                   onClick={() => setRegisterType('guide')}
                   className={`flex-1 py-2.5 px-4 rounded-md text-sm font-medium transition-all ${registerType === 'guide'
-                      ? 'bg-white text-primary-700 shadow-sm'
-                      : 'text-gray-600 hover:text-gray-900'
+                    ? 'bg-white text-primary-700 shadow-sm'
+                    : 'text-gray-600 hover:text-gray-900'
                     }`}
                 >
                   As Guide

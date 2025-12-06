@@ -105,7 +105,11 @@ export function useAdminGuide(id: string) {
 export function usePendingGuides() {
   return useQuery({
     queryKey: adminKeys.pendingGuides(),
-    queryFn: () => apiClient.get<Guide[]>('/admin/guides/pending'),
+    queryFn: async () => {
+      const response = await apiClient.get<{ data: Guide[] } | Guide[]>('/admin/guides/pending');
+      // Handle both paginated response { data: [...] } and direct array [...]
+      return Array.isArray(response) ? response : (response?.data || []);
+    },
   });
 }
 
@@ -230,7 +234,11 @@ export function useUnfeatureTrip() {
 export function usePendingWithdrawals() {
   return useQuery({
     queryKey: adminKeys.pendingWithdrawals(),
-    queryFn: () => apiClient.get<WithdrawalRequest[]>('/admin/withdrawals/pending'),
+    queryFn: async () => {
+      const response = await apiClient.get<{ data: WithdrawalRequest[] } | WithdrawalRequest[]>('/admin/withdrawals/pending');
+      // Handle both paginated response { data: [...] } and direct array [...]
+      return Array.isArray(response) ? response : (response?.data || []);
+    },
   });
 }
 

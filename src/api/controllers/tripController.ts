@@ -27,13 +27,15 @@ export async function searchTrips(
 
   const result = await tripDiscoveryService.searchTrips(filters);
 
+  // Return paginated format that frontend expects: { data: [...], total, page, limit, totalPages }
   res.json({
     success: true,
-    data: result.data,
-    meta: {
+    data: {
+      data: result.data,
+      total: result.total,
       page: result.page,
       limit: result.limit,
-      total: result.total,
+      totalPages: Math.ceil(result.total / result.limit),
     },
   });
 }
