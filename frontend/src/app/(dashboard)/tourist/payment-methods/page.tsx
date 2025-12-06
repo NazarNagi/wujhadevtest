@@ -84,6 +84,37 @@ export default function TouristPaymentMethodsPage() {
           </div>
         </div>
 
+        {/* Add Payment Method Form */}
+        {showAddForm && (
+          <Card className="p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-lg font-semibold text-gray-900">Add New Payment Method</h2>
+              <Button variant="ghost" size="sm" onClick={() => setShowAddForm(false)}>
+                Cancel
+              </Button>
+            </div>
+            <div className="space-y-4">
+              <div className="p-4 rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 text-center">
+                <CreditCard className="h-12 w-12 text-gray-400 mx-auto mb-3" />
+                <p className="text-gray-600 font-medium">Payment integration coming soon</p>
+                <p className="text-sm text-gray-500 mt-1">
+                  In the full version, you would connect to a payment provider like Stripe or Mada here.
+                </p>
+                <Button
+                  variant="outline"
+                  className="mt-4"
+                  onClick={() => {
+                    alert('Payment method integration would connect to a payment provider (Stripe, Mada, etc.)');
+                    setShowAddForm(false);
+                  }}
+                >
+                  Demo: Add Test Card
+                </Button>
+              </div>
+            </div>
+          </Card>
+        )}
+
         {/* Payment Methods List */}
         {isLoading ? (
           <PageSpinner />
@@ -109,9 +140,9 @@ export default function TouristPaymentMethodsPage() {
                     <div>
                       <div className="flex items-center gap-2">
                         <p className="font-medium text-gray-900">
-                          {method.type === 'MADA' ? 'Mada' : 
-                           method.type === 'APPLE_PAY' ? 'Apple Pay' :
-                           method.type === 'STC_PAY' ? 'STC Pay' : 'Card'}
+                          {method.type === 'MADA' ? 'Mada' :
+                            method.type === 'APPLE_PAY' ? 'Apple Pay' :
+                              method.type === 'STC_PAY' ? 'STC Pay' : 'Card'}
                           {' '}•••• {method.lastFourDigits}
                         </p>
                         {method.isDefault && (

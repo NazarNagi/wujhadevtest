@@ -28,9 +28,11 @@ import { Rating } from '@/components/ui/Rating';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { ErrorState } from '@/components/ui/Empty';
 import { TripCard } from '@/components/trips/TripCard';
-import { usePublicGuide, useGuideTrips } from '@/hooks/api/useGuide';
+import { usePublicGuide } from '@/hooks/api/useGuide';
+import { useGuideTrips } from '@/hooks/api/useTrips';
 import { useGuideReviews } from '@/hooks/api/useReviews';
 import { formatDate } from '@/lib/utils';
+import { useAuthStore } from '@/store/auth';
 
 export default function GuideProfilePage() {
   const params = useParams();
@@ -80,7 +82,7 @@ export default function GuideProfilePage() {
       {/* Cover Image */}
       <div className="relative h-64 md:h-80 bg-gradient-to-r from-primary-600 to-primary-800">
         {guide.coverImage && (
-          <div 
+          <div
             className="absolute inset-0 bg-cover bg-center"
             style={{ backgroundImage: `url(${guide.coverImage})` }}
           />
@@ -242,7 +244,7 @@ export default function GuideProfilePage() {
                           </div>
                           <h4 className="mt-1 font-medium text-gray-900">{review.title}</h4>
                           <p className="mt-2 text-gray-600">{review.comment}</p>
-                          
+
                           {review.guideResponse && (
                             <div className="mt-4 pl-4 border-l-2 border-primary-200 bg-primary-50 rounded-r-lg p-4">
                               <p className="text-sm font-medium text-primary-700">
@@ -305,7 +307,18 @@ export default function GuideProfilePage() {
                   Contact {guide.firstName} to arrange a personalized experience
                   tailored to your interests.
                 </p>
-                <Button className="w-full">
+                <Button
+                  className="w-full"
+                  onClick={() => {
+                    const { isAuthenticated } = useAuthStore.getState();
+                    if (!isAuthenticated) {
+                      router.push(`/register?redirect=/guides/${guideId}`);
+                    } else {
+                      // TODO: Open custom tour request form
+                      alert('Custom tour request feature coming soon!');
+                    }
+                  }}
+                >
                   Request Custom Tour
                 </Button>
               </Card>

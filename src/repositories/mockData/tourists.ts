@@ -2,23 +2,53 @@ import { Tourist } from '../../models/Tourist';
 import { UserRole } from '../../types/enums';
 
 /**
+ * Bcrypt hash for password "Test1234!" (10 salt rounds)
+ * Generated using: bcrypt.hashSync('Test1234!', 10)
+ * Verified: bcrypt.compareSync('Test1234!', hash) === true
+ */
+const TEST_PASSWORD_HASH = '$2b$10$pPYx1qaI/eOr6xTzMX0Uge6oDXNC644Extkd8ai5SI9jzzszEvBEm';
+
+/**
  * Sample tourists data - this is mutable for service operations
+ * 
+ * TEST CREDENTIALS:
+ * - Email: tourist@test.com
+ * - Password: Test1234!
  */
 export let mockTourists: Tourist[] = [
+  // Test tourist with known credentials for development/testing
+  {
+    id: 'tourist-test',
+    email: 'tourist@test.com',
+    phone: '+966500000001',
+    password: TEST_PASSWORD_HASH,
+    role: UserRole.TOURIST,
+    firstName: 'Test',
+    lastName: 'Tourist',
+    nationality: 'Saudi Arabia',
+    preferredLanguage: 'en',
+    savedPaymentMethods: [],
+    wishlist: ['trip-001', 'trip-002'],
+    isEmailVerified: true,
+    accountStatus: 'active',
+    createdAt: new Date('2024-01-01'),
+    updatedAt: new Date('2024-01-01'),
+  },
   {
     id: 'tourist-001',
     email: 'john.smith@example.com',
     phone: '+14155551234',
-    password: 'hashed_Password123_1699999999999',
+    password: TEST_PASSWORD_HASH,
     role: UserRole.TOURIST,
     firstName: 'John',
     lastName: 'Smith',
     nationality: 'USA',
     passportNumber: 'US12345678',
-    preferredLanguage: 'English',
+    preferredLanguage: 'en',
     savedPaymentMethods: [],
     wishlist: ['trip-001', 'trip-003'],
     isEmailVerified: true,
+    accountStatus: 'active',
     createdAt: new Date('2023-06-15'),
     updatedAt: new Date('2024-01-01'),
   },
@@ -26,15 +56,16 @@ export let mockTourists: Tourist[] = [
     id: 'tourist-002',
     email: 'marie.dupont@example.com',
     phone: '+33612345678',
-    password: 'hashed_Password456_1699999999999',
+    password: TEST_PASSWORD_HASH,
     role: UserRole.TOURIST,
     firstName: 'Marie',
     lastName: 'Dupont',
     nationality: 'France',
-    preferredLanguage: 'French',
+    preferredLanguage: 'fr',
     savedPaymentMethods: [],
     wishlist: ['trip-001', 'trip-006'],
     isEmailVerified: true,
+    accountStatus: 'active',
     createdAt: new Date('2023-08-20'),
     updatedAt: new Date('2024-01-01'),
   },
@@ -42,15 +73,16 @@ export let mockTourists: Tourist[] = [
     id: 'tourist-003',
     email: 'ahmed.ali@example.com',
     phone: '+966551234567',
-    password: 'hashed_Password789_1699999999999',
+    password: TEST_PASSWORD_HASH,
     role: UserRole.TOURIST,
     firstName: 'Ahmed',
     lastName: 'Ali',
     nationality: 'Saudi Arabia',
-    preferredLanguage: 'Arabic',
+    preferredLanguage: 'ar',
     savedPaymentMethods: [],
     wishlist: ['trip-005', 'trip-007'],
     isEmailVerified: true,
+    accountStatus: 'active',
     createdAt: new Date('2023-04-10'),
     updatedAt: new Date('2024-01-01'),
   },
@@ -58,20 +90,22 @@ export let mockTourists: Tourist[] = [
     id: 'tourist-004',
     email: 'yuki.tanaka@example.com',
     phone: '+81901234567',
-    password: 'hashed_PasswordABC_1699999999999',
+    password: TEST_PASSWORD_HASH,
     role: UserRole.TOURIST,
     firstName: 'Yuki',
     lastName: 'Tanaka',
     nationality: 'Japan',
-    preferredLanguage: 'Japanese',
+    preferredLanguage: 'ja',
     savedPaymentMethods: [],
     wishlist: ['trip-010', 'trip-006'],
     isEmailVerified: false,
     emailVerificationToken: 'verification_token_123',
+    accountStatus: 'active',
     createdAt: new Date('2024-01-05'),
     updatedAt: new Date('2024-01-05'),
   },
 ];
+
 
 /**
  * Get all mock tourists

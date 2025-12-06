@@ -1,299 +1,316 @@
-# Wujha Trip - Tourism App for KSA
+# WujhaTrip - Tourism Application for Saudi Arabia
 
-A tourism application supporting tourists and guides in Saudi Arabia. This phase implements the foundational architecture and complete Tourist actor functionality.
+A comprehensive tourism application enabling tourists to discover and book trips with local guides across Saudi Arabia. Full-stack TypeScript application with Next.js frontend and Express.js backend.
 
-## Tech Stack
+## 🌟 Features
 
-- **Backend**: Node.js + TypeScript
-- **Framework**: Express.js (ready for API layer)
-- **Mock Data**: In-memory store + Faker.js patterns
-- **Testing**: Jest
+### For Tourists
+- **Trip Discovery** - Browse, search, and filter trips by destination, category, price
+- **Guest Booking** - Book trips without creating an account
+- **Registered User Booking** - Full booking management with history
+- **Custom Tour Requests** - Request personalized tours from guides
+- **Payment Methods** - Save and manage payment options
+- **Wishlist** - Save favorite trips for later
+- **Reviews** - Rate and review completed trips
 
-## Project Structure
+### For Guides
+- **Trip Management** - Create, edit, publish, and manage tours
+- **Booking Management** - Accept, reject, and complete bookings
+- **Availability Scheduling** - Set weekly availability hours
+- **Earnings Dashboard** - Track revenue and completed tours
+- **Withdrawal Requests** - Request payouts to bank accounts
+- **Profile Management** - Showcase bio, languages, specialties
+
+### For Admins
+- **Guide Approval** - Review and approve guide applications
+- **User Management** - Manage tourists and guides
+- **Booking Oversight** - View all bookings across platform
+- **Withdrawal Processing** - Approve/reject withdrawal requests
+- **Review Moderation** - Moderate user reviews
+- **Analytics Dashboard** - Platform-wide statistics
+
+## 🛠️ Tech Stack
+
+### Frontend
+- **Next.js 14** - React framework with App Router
+- **React 18** - UI library
+- **TypeScript** - Type safety
+- **TailwindCSS** - Styling
+- **Zustand** - State management
+- **React Query** - Server state management
+- **Axios** - HTTP client
+- **Lucide React** - Icons
+
+### Backend
+- **Node.js** - Runtime
+- **Express.js** - Web framework
+- **TypeScript** - Type safety
+- **JWT** - Authentication
+- **bcrypt** - Password hashing
+- **PostgreSQL** - Database (with mock data fallback)
+
+### Testing
+- **Jest** - Test framework
+- 49 test files covering services and API endpoints
+
+## 📁 Project Structure
 
 ```
 wujhadevtest/
-├── src/
-│   ├── models/              # Domain models/entities
-│   │   ├── User.ts
-│   │   ├── Tourist.ts
-│   │   ├── Guide.ts
-│   │   ├── Trip.ts
-│   │   ├── Booking.ts
-│   │   ├── CustomGuideBooking.ts
-│   │   ├── Payment.ts
-│   │   ├── Invoice.ts
-│   │   ├── Ticket.ts
-│   │   ├── Review.ts
-│   │   ├── PaymentMethod.ts
-│   │   ├── Notification.ts
-│   │   └── index.ts
-│   ├── services/            # Business logic functions
-│   │   ├── tourist/
-│   │   │   ├── authService.ts
-│   │   │   ├── profileService.ts
-│   │   │   ├── tripDiscoveryService.ts
-│   │   │   ├── bookingService.ts
-│   │   │   ├── guestBookingService.ts
-│   │   │   ├── customGuideBookingService.ts
-│   │   │   ├── paymentService.ts
-│   │   │   ├── invoiceService.ts
-│   │   │   ├── ticketService.ts
-│   │   │   ├── reviewService.ts
-│   │   │   ├── wishlistService.ts
-│   │   │   ├── notificationService.ts
-│   │   │   └── index.ts
-│   │   └── shared/
-│   │       ├── emailService.ts
-│   │       ├── qrCodeService.ts
-│   │       ├── pdfService.ts
-│   │       ├── validationService.ts
-│   │       └── index.ts
-│   ├── repositories/        # Data access layer (mock)
-│   │   └── mockData/
-│   │       ├── tourists.ts
-│   │       ├── trips.ts
-│   │       ├── guides.ts
-│   │       ├── bookings.ts
-│   │       ├── stores.ts
-│   │       └── index.ts
-│   ├── types/               # TypeScript interfaces and types
-│   │   ├── dto/
-│   │   ├── enums/
-│   │   └── index.ts
-│   ├── utils/               # Helper functions
-│   │   ├── generators.ts
-│   │   ├── validators.ts
-│   │   ├── formatters.ts
-│   │   └── index.ts
-│   ├── config/
-│   │   └── constants.ts
-│   └── index.ts
-├── tests/
+├── frontend/                    # Next.js Frontend Application
+│   ├── src/
+│   │   ├── app/                 # App Router pages
+│   │   │   ├── (auth)/          # Authentication pages
+│   │   │   │   ├── login/
+│   │   │   │   ├── register/
+│   │   │   │   ├── forgot-password/
+│   │   │   │   └── admin/
+│   │   │   ├── (dashboard)/     # Protected dashboard pages
+│   │   │   │   ├── admin/       # Admin panel (15 pages)
+│   │   │   │   ├── guide/       # Guide dashboard (14 pages)
+│   │   │   │   └── tourist/     # Tourist dashboard (9 pages)
+│   │   │   ├── (public)/        # Public pages (19 pages)
+│   │   │   │   ├── trips/       # Trip listing & details
+│   │   │   │   ├── guides/      # Guide profiles
+│   │   │   │   ├── destinations/
+│   │   │   │   ├── book/        # Guest booking page
+│   │   │   │   └── ...more
+│   │   │   └── page.tsx         # Landing page
+│   │   ├── components/
+│   │   │   ├── layout/          # Header, Footer, DashboardLayout
+│   │   │   ├── ui/              # Reusable UI components
+│   │   │   ├── trips/           # Trip-related components
+│   │   │   └── providers/       # Context providers
+│   │   ├── hooks/api/           # React Query hooks
+│   │   ├── store/               # Zustand stores
+│   │   ├── lib/                 # API client, utilities
+│   │   └── types/               # TypeScript types
+│   └── package.json
+│
+├── src/                         # Backend Application
+│   ├── api/
+│   │   ├── controllers/         # Request handlers (8 files)
+│   │   │   ├── authController.ts
+│   │   │   ├── tripController.ts
+│   │   │   ├── bookingController.ts
+│   │   │   ├── reviewController.ts
+│   │   │   ├── guideController.ts
+│   │   │   ├── touristController.ts
+│   │   │   └── adminController.ts
+│   │   ├── routes/              # API routes (9 files)
+│   │   │   ├── auth.ts          # /api/auth/*
+│   │   │   ├── trips.ts         # /api/trips/*
+│   │   │   ├── bookings.ts      # /api/bookings/*
+│   │   │   ├── reviews.ts       # /api/reviews/*
+│   │   │   ├── guide.ts         # /api/guide/* (protected)
+│   │   │   ├── guides.ts        # /api/guides/* (public)
+│   │   │   ├── tourist.ts       # /api/tourist/*
+│   │   │   └── admin.ts         # /api/admin/*
+│   │   ├── middleware/          # Express middleware
+│   │   └── server.ts            # Express app entry
 │   ├── services/
-│   └── utils/
-├── package.json
-├── tsconfig.json
-└── jest.config.js
+│   │   ├── tourist/             # Tourist business logic (14 files)
+│   │   ├── guide/               # Guide business logic (13 files)
+│   │   ├── admin/               # Admin business logic (12 files)
+│   │   └── shared/              # Shared services (5 files)
+│   ├── models/                  # Domain entities (19 models)
+│   ├── repositories/mockData/   # In-memory data store
+│   ├── types/                   # TypeScript types & enums
+│   ├── utils/                   # Utilities
+│   └── db/                      # Database connection & repositories
+│
+├── database/migrations/         # SQL migrations (12 files)
+├── tests/                       # Jest test suites (49 files)
+├── docs/                        # Documentation (14 files)
+└── package.json
 ```
 
-## Installation
+## 🚀 Quick Start
+
+### Prerequisites
+- Node.js 18+
+- npm or yarn
+- PostgreSQL (optional - app works with mock data)
+
+### Installation
 
 ```bash
-# Install dependencies
+# Clone and install
+cd wujhadevtest
 npm install
 
-# Build the project
-npm run build
+# Install frontend dependencies
+cd frontend
+npm install
+cd ..
+```
 
-# Run tests
+### Running the Application
+
+```bash
+# Terminal 1: Start Backend API (Port 3001)
+npm run start:api
+
+# Terminal 2: Start Frontend (Port 3000)
+cd frontend
+npm run dev
+```
+
+### Access URLs
+- **Frontend**: http://localhost:3000
+- **Backend API**: http://localhost:3001
+- **API Health**: http://localhost:3001/api/health
+
+## 🔐 Test Credentials
+
+| Role | Email | Password |
+|------|-------|----------|
+| Tourist | tourist@test.com | Test1234! |
+| Guide | guide@test.com | Test1234! |
+| Admin | admin@test.com | Admin1234! |
+| Pending Guide | pending.guide@test.com | Test1234! |
+
+## 📱 User Flows
+
+### Guest Booking Flow
+1. Browse trips at `/trips`
+2. Click on a trip → View details
+3. Select date and guests → Click "Book Now"
+4. Enter guest info (name, email, phone)
+5. Complete payment
+6. Receive booking confirmation
+
+### Registered User Booking Flow
+1. Login as tourist
+2. Browse and select a trip
+3. Click "Book Now" → Redirects to dashboard booking
+4. Review trip details → Payment → Confirmation
+5. View booking in "My Bookings"
+
+### Guide Workflow
+1. Register as guide → Account is pending
+2. Admin approves guide
+3. Create trips → Set pricing, dates, details
+4. Receive bookings from tourists
+5. Confirm/reject bookings
+6. Complete trips → Earn revenue
+7. Request withdrawals
+
+## 🌐 API Endpoints
+
+### Authentication
+- `POST /api/auth/tourist/register` - Tourist registration
+- `POST /api/auth/guide/register` - Guide registration
+- `POST /api/auth/tourist/login` - Tourist login
+- `POST /api/auth/guide/login` - Guide login
+- `POST /api/auth/admin/login` - Admin login
+- `POST /api/auth/logout` - Logout
+
+### Trips
+- `GET /api/trips` - List trips (with filters)
+- `GET /api/trips/:id` - Get trip details
+- `GET /api/trips/featured` - Get featured trips
+
+### Bookings
+- `POST /api/bookings` - Create booking (authenticated)
+- `POST /api/bookings/guest` - Create guest booking
+- `GET /api/bookings/:id` - Get booking details
+
+### Guides (Public)
+- `GET /api/guides/:id` - Get guide profile
+- `GET /api/guides/:id/trips` - Get guide's trips
+
+### Reviews
+- `GET /api/reviews/trip/:tripId` - Get trip reviews
+- `GET /api/reviews/guide/:guideId` - Get guide reviews
+
+### Protected Routes
+- `/api/tourist/*` - Tourist dashboard endpoints
+- `/api/guide/*` - Guide dashboard endpoints  
+- `/api/admin/*` - Admin panel endpoints
+
+## 📊 Project Statistics
+
+| Category | Count |
+|----------|-------|
+| Backend Source Files | 140 |
+| Frontend Source Files | 109 |
+| Test Files | 49 |
+| Domain Models | 19 |
+| API Controllers | 8 |
+| API Routes | 9 |
+| Services | 44 |
+| Documentation Files | 14 |
+
+## 📝 Configuration
+
+### Environment Variables
+
+```env
+# Backend (.env)
+PORT=3001
+JWT_SECRET=your-secret-key
+JWT_EXPIRES_IN=7d
+CORS_ORIGIN=http://localhost:3000
+
+# Database (optional)
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=wujha_db
+DB_USER=postgres
+DB_PASSWORD=password
+```
+
+### Frontend Configuration
+
+The frontend connects to the backend API at `http://localhost:3001/api` by default. Configure in `frontend/src/lib/api-client.ts`.
+
+## 🧪 Testing
+
+```bash
+# Run all tests
 npm test
 
-# Run tests with coverage
+# Run with coverage
 npm run test:coverage
 
-# Type checking
-npm run lint
+# Run specific test file
+npm test -- tests/services/tourist/authService.test.ts
 ```
 
-## Features
+## 📚 Documentation
 
-### Phase 1: Domain Models
+See the `docs/` folder for detailed documentation:
+- `ACCESS_CONTROL_MATRIX.md` - Permission matrix
+- `API_CONTRACT.md` - API specifications
+- `BPMN_USE_CASES.md` - Business processes
+- `UI_STRUCTURE.md` - Frontend structure
+- `FEATURE_WORKFLOWS.md` - Feature details
+- `system-architecture.drawio` - Architecture diagram
 
-All core domain models are implemented:
+## 🗺️ Roadmap
 
-- **User** - Base entity for Tourist & Guide
-- **Tourist** - Extended user with tourist-specific fields
-- **Guide** - Extended user with guide-specific fields (prepared for Phase 3)
-- **Trip** - Trip listings with itineraries, pricing, and availability
-- **Booking** - Trip bookings for both guests and registered tourists
-- **CustomGuideBooking** - Hourly guide bookings (registered only)
-- **Payment** - Payment records with multiple payment methods
-- **Invoice** - Generated invoices for completed payments
-- **Ticket** - E-tickets with QR codes
-- **Review** - Tourist reviews for trips and guides
-- **PaymentMethod** - Saved payment methods for registered tourists
-- **Notification** - User notifications
+### Current Status: MVP Complete ✅
+- [x] User authentication (Tourist, Guide, Admin)
+- [x] Trip browsing and search
+- [x] Trip booking (guest and registered)
+- [x] Guide dashboard
+- [x] Admin panel
+- [x] Review system
+- [x] Payment method management (UI)
 
-### Phase 2: Tourist Services
+### Future Enhancements
+- [ ] Real payment integration (Stripe/Mada)
+- [ ] Email notifications
+- [ ] Custom tour request form
+- [ ] Mobile app (React Native)
+- [ ] Multi-language support (Arabic)
+- [ ] Firebase deployment
 
-#### Authentication & Profile (Registered Only)
+## 📄 License
 
-```typescript
-// Auth Functions
-registerTourist(data: RegisterDTO): Promise<Tourist>
-loginTourist(email: string, password: string): Promise<AuthResult>
-logoutTourist(touristId: string): Promise<void>
-forgotPassword(email: string): Promise<void>
-resetPassword(token: string, newPassword: string): Promise<void>
-verifyEmail(token: string): Promise<void>
+This project is for educational and development purposes.
 
-// Profile Functions
-getTouristProfile(touristId: string): Promise<Tourist>
-updateTouristProfile(touristId: string, data: UpdateProfileDTO): Promise<Tourist>
-changePassword(touristId: string, oldPassword: string, newPassword: string): Promise<void>
-deleteAccount(touristId: string): Promise<void>
-```
+---
 
-#### Trip Discovery (Guest + Registered)
-
-```typescript
-searchTrips(filters: TripSearchFilters): Promise<PaginatedResult<Trip>>
-getTripDetails(tripId: string): Promise<TripDetails>
-getTripsByDestination(destination: string): Promise<Trip[]>
-getTripsByGuide(guideId: string): Promise<Trip[]>
-getPopularTrips(limit: number): Promise<Trip[]>
-getUpcomingTrips(limit: number): Promise<Trip[]>
-filterTrips(filters: TripFilters): Promise<Trip[]>
-```
-
-#### Guest Booking (No Account Required)
-
-```typescript
-createGuestBooking(data: CreateGuestBookingDTO): Promise<{ booking: Booking, paymentIntent: PaymentIntent }>
-processGuestPayment(bookingId: string, paymentData: PaymentDTO): Promise<PaymentResult>
-getBookingByReference(reference: string, email: string): Promise<BookingDetails>
-```
-
-#### Registered Tourist Booking
-
-```typescript
-createBooking(touristId: string, data: CreateBookingDTO): Promise<Booking>
-getMyBookings(touristId: string, filters?: BookingFilters): Promise<Booking[]>
-getBookingDetails(touristId: string, bookingId: string): Promise<BookingDetails>
-cancelBooking(touristId: string, bookingId: string, reason?: string): Promise<CancellationResult>
-rescheduleBooking(touristId: string, bookingId: string, newDate: Date): Promise<Booking>
-```
-
-#### Custom Guide Booking (Registered Only)
-
-```typescript
-getGuideAvailability(guideId: string, date: Date): Promise<AvailableSlots>
-createCustomGuideBooking(touristId: string, data: CreateCustomGuideBookingDTO): Promise<CustomGuideBooking>
-calculateCustomBookingPrice(guideId: string, hours: number): Promise<PriceBreakdown>
-```
-
-#### Payment Processing
-
-```typescript
-processPayment(bookingId: string, paymentData: PaymentDTO): Promise<PaymentResult>
-addPaymentMethod(touristId: string, data: PaymentMethodDTO): Promise<PaymentMethod>
-getPaymentMethods(touristId: string): Promise<PaymentMethod[]>
-removePaymentMethod(touristId: string, paymentMethodId: string): Promise<void>
-setDefaultPaymentMethod(touristId: string, paymentMethodId: string): Promise<void>
-payWithSavedMethod(touristId: string, bookingId: string, paymentMethodId: string): Promise<PaymentResult>
-requestRefund(bookingId: string, reason: string): Promise<RefundRequest>
-```
-
-#### Invoice & Ticket Management
-
-```typescript
-generateInvoice(paymentId: string): Promise<Invoice>
-getInvoice(invoiceNumber: string): Promise<Invoice>
-downloadInvoicePDF(invoiceNumber: string): Promise<Buffer>
-emailInvoice(invoiceNumber: string, email: string): Promise<void>
-
-generateTicket(bookingId: string): Promise<Ticket>
-getTicket(ticketNumber: string): Promise<Ticket>
-downloadTicketPDF(ticketNumber: string): Promise<Buffer>
-emailTicket(ticketNumber: string, email: string): Promise<void>
-validateTicketQR(qrCode: string): Promise<TicketValidation>
-getMyTickets(touristId: string): Promise<Ticket[]>
-```
-
-#### Review System (Registered Only)
-
-```typescript
-createReview(touristId: string, data: CreateReviewDTO): Promise<Review>
-updateReview(touristId: string, reviewId: string, data: UpdateReviewDTO): Promise<Review>
-deleteReview(touristId: string, reviewId: string): Promise<void>
-getMyReviews(touristId: string): Promise<Review[]>
-getTripReviews(tripId: string): Promise<PaginatedResult<Review>>
-getGuideReviews(guideId: string): Promise<PaginatedResult<Review>>
-```
-
-#### Wishlist (Registered Only)
-
-```typescript
-addToWishlist(touristId: string, tripId: string): Promise<void>
-removeFromWishlist(touristId: string, tripId: string): Promise<void>
-getWishlist(touristId: string): Promise<Trip[]>
-isInWishlist(touristId: string, tripId: string): Promise<boolean>
-```
-
-#### Notifications (Registered Only)
-
-```typescript
-getNotifications(touristId: string, filters?: NotificationFilters): Promise<Notification[]>
-markAsRead(touristId: string, notificationId: string): Promise<void>
-markAllAsRead(touristId: string): Promise<void>
-getUnreadCount(touristId: string): Promise<number>
-updateNotificationPreferences(touristId: string, preferences: NotificationPreferences): Promise<void>
-```
-
-## Mock Data
-
-The application includes comprehensive mock data:
-
-- **11 Trips** across various KSA destinations:
-  - AlUla Heritage Discovery
-  - Jeddah Food Safari
-  - Empty Quarter Desert Adventure
-  - Diriyah: Birthplace of Saudi Arabia
-  - Family Fun in Riyadh
-  - Luxury Red Sea Yacht Experience
-  - Abha Mountain Hiking
-  - Taif Rose Festival Tour
-  - Dammam Corniche & Markets
-  - NEOM Preview Experience
-  - Medina Historical Walk
-
-- **5 Guides** with different specialties
-- **4 Sample Tourists** with various profiles
-- **Sample Bookings** in various states (pending, confirmed, cancelled, completed)
-- **Sample Reviews and Ratings**
-- **Sample Notifications**
-
-## Business Rules
-
-### Tourist Access Levels
-
-1. **Guest Tourist (No Account)**:
-   - Browse/search trips
-   - View trip details
-   - Book trips (like flight tickets)
-   - Pay for bookings
-   - Receive invoice and ticket after payment
-
-2. **Registered Tourist (With Account)**:
-   - All guest abilities PLUS:
-   - Profile management
-   - Book guides for custom trips (hourly rate)
-   - Manage bookings (view history, cancel, reschedule)
-   - Save payment methods
-   - Write and manage reviews
-   - Wishlist/favorites
-   - View all tickets and booking history
-   - Notifications
-
-### Booking Rules
-
-- Maximum 20 people per booking
-- Free cancellation up to 24 hours before trip
-- 20% cancellation fee after free cancellation window
-- Cannot book more than 365 days in advance
-
-### Custom Guide Booking
-
-- Minimum 2 hours required
-- Maximum 12 hours per booking
-- 10% service fee
-- 15% tax
-
-## Currency
-
-The primary currency is SAR (Saudi Riyal), with support for USD.
-
-## License
-
-ISC
+**WujhaTrip** - Discover Saudi Arabia with Local Guides 🇸🇦

@@ -28,7 +28,8 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Rating } from '@/components/ui/Rating';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { ErrorState } from '@/components/ui/Empty';
-import { useTrip, useTripReviews } from '@/hooks/api/useTrips';
+import { useTrip } from '@/hooks/api/useTrips';
+import { useTripReviews } from '@/hooks/api/useReviews';
 import { formatCurrency, formatDuration, formatDate } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth';
 
@@ -36,11 +37,11 @@ export default function TripDetailsPage() {
   const params = useParams();
   const router = useRouter();
   const tripId = params.id as string;
-  
+
   const { data: trip, isLoading, isError } = useTrip(tripId);
   const { data: reviewsData } = useTripReviews(tripId, { limit: 5 });
   const { isAuthenticated, user } = useAuthStore();
-  
+
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [guestCount, setGuestCount] = useState(1);
@@ -70,11 +71,13 @@ export default function TripDetailsPage() {
   }
 
   const handleBookNow = () => {
-    if (!isAuthenticated) {
-      router.push(`/login?redirect=/trips/${tripId}`);
-      return;
+    if (isAuthenticated) {
+      // Registered user - go to dashboard booking
+      router.push(`/tourist/bookings/new?tripId=${tripId}&date=${selectedDate}&guests=${guestCount}`);
+    } else {
+      // Guest - go to public booking page
+      router.push(`/book?tripId=${tripId}&date=${selectedDate}&guests=${guestCount}`);
     }
-    router.push(`/tourist/bookings/new?tripId=${tripId}&date=${selectedDate}&guests=${guestCount}`);
   };
 
   const totalPrice = trip.price * guestCount;
@@ -91,8 +94,8 @@ export default function TripDetailsPage() {
               Trips
             </Link>
             <ChevronRight className="h-4 w-4 text-gray-400" />
-            <Link 
-              href={`/trips?destination=${trip.destination}`} 
+            <Link
+              href={`/trips?destination=${trip.destination}`}
               className="text-gray-500 hover:text-primary-600"
             >
               {trip.destination}
@@ -124,7 +127,7 @@ export default function TripDetailsPage() {
                     <MapPin className="h-16 w-16 text-gray-400" />
                   </div>
                 )}
-                
+
                 {/* Navigation */}
                 {trip.images && trip.images.length > 1 && (
                   <>
@@ -161,9 +164,8 @@ export default function TripDetailsPage() {
                     <button
                       key={index}
                       onClick={() => setSelectedImageIndex(index)}
-                      className={`relative w-20 h-20 rounded-lg overflow-hidden flex-shrink-0 ${
-                        index === selectedImageIndex ? 'ring-2 ring-primary-600' : ''
-                      }`}
+                      className={`relative w-20 h-20 rounded-lg overflow-hidden flex-shrink-0 ${index === selectedImageIndex ? 'ring-2 ring-primary-600' : ''
+                        }`}
                     >
                       <Image src={image} alt="" fill className="object-cover" />
                     </button>
@@ -283,14 +285,14 @@ export default function TripDetailsPage() {
             <Card className="p-6">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-xl font-semibold text-gray-900">Reviews</h2>
-                <Link 
+                <Link
                   href={`/trips/${tripId}/reviews`}
                   className="text-sm text-primary-600 hover:text-primary-700"
                 >
                   See all reviews
                 </Link>
               </div>
-              
+
               {reviewsData?.data && reviewsData.data.length > 0 ? (
                 <div className="space-y-6">
                   {reviewsData.data.map((review) => (
@@ -392,8 +394,8 @@ export default function TripDetailsPage() {
                   </div>
                 </div>
 
-                <Button 
-                  className="w-full" 
+                <Button
+                  className="w-full"
                   size="lg"
                   onClick={handleBookNow}
                   disabled={!selectedDate}
@@ -410,7 +412,7 @@ export default function TripDetailsPage() {
               {trip.guide && (
                 <Card className="p-6">
                   <h3 className="font-semibold text-gray-900 mb-4">Your Guide</h3>
-                  <Link 
+                  <Link
                     href={`/guides/${trip.guideId}`}
                     className="flex items-center gap-4 group"
                   >

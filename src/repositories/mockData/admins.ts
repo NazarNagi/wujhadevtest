@@ -1,12 +1,35 @@
 import { Admin } from '../../models/Admin';
 
 /**
- * Pre-seeded admin account for development and testing
+ * Bcrypt hash for password "Admin1234!" (10 salt rounds)
+ * Generated using: bcrypt.hashSync('Admin1234!', 10)
+ * Verified: bcrypt.compareSync('Admin1234!', hash) === true
+ */
+const ADMIN_PASSWORD_HASH = '$2b$10$CIOFQ/YT7tDjvtkQYdErOuNhdrFncBs0oJqkJhx4GXoBnwnk4dprC';
+
+/**
+ * Pre-seeded admin accounts for development and testing
  * NOTE: This is MOCK DATA for development purposes only.
  * In production, admin accounts should be created through a secure provisioning process.
- * The password hash below is a bcrypt hash with 10 salt rounds.
+ * 
+ * TEST CREDENTIALS:
+ * - Email: admin@wujha.com
+ * - Password: Admin1234!
  */
 export let mockAdmins: Admin[] = [
+  // Test admin with known credentials for development
+  {
+    id: 'admin-test',
+    email: 'admin@wujha.com',
+    passwordHash: ADMIN_PASSWORD_HASH,
+    firstName: 'Test',
+    lastName: 'Admin',
+    role: 'super_admin',
+    isActive: true,
+    createdAt: new Date('2024-01-01'),
+    updatedAt: new Date('2024-01-01'),
+  },
+  // Original platform admin
   {
     id: 'admin-001',
     email: 'nazarzomrawi@outlook.com',
@@ -20,6 +43,7 @@ export let mockAdmins: Admin[] = [
     updatedAt: new Date('2024-01-01'),
   },
 ];
+
 
 /**
  * Track admin sessions
