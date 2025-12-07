@@ -1,5 +1,8 @@
 {
-  "/(auth)/login/page": "app/(auth)/login/page.js",
-  "/page": "app/page.js",
-  "/(auth)/register/page": "app/(auth)/register/page.js"
+  "/(auth)/admin/login/page": "app/(auth)/admin/login/page.js",
+  "/(dashboard)/admin/dashboard/page": "app/(dashboard)/admin/dashboard/page.js",
+  "/(dashboard)/admin/pending-guides/page": "app/(dashboard)/admin/pending-guides/page.js",
+  "/(dashboard)/admin/guides/page": "app/(dashboard)/admin/guides/page.js",
+  "/(public)/trips/page": "app/(public)/trips/page.js",
+  "/(dashboard)/admin/tourists/page": "app/(dashboard)/admin/tourists/page.js"
 }

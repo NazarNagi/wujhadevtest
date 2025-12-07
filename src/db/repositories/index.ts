@@ -1,23 +1,42 @@
 /**
  * Database Repositories - Export all repositories
  * 
- * NOTE: Using mock repositories for development and testing.
- * These use in-memory data stores and don't require a PostgreSQL connection.
- * For production, swap these back to the PostgreSQL implementations.
+ * Repository selection based on environment:
+ * - Production: PostgreSQL repositories (require database connection)
+ * - Development/Test: Mock repositories (in-memory, no database required)
  */
 
-// Mock repositories for development/testing (no database required)
-export { default as touristRepository } from './mockTouristRepository';
-export { default as guideRepository } from './mockGuideRepository';
-export { default as adminRepository } from './mockAdminRepository';
-export { default as tripRepository } from './mockTripRepository';
-export { default as bookingRepository } from './mockBookingRepository';
+const useProductionDB = process.env.NODE_ENV === 'production' || process.env.USE_POSTGRES === 'true';
 
-// Original PostgreSQL repositories (require database connection)
-// export { default as touristRepository } from './touristRepository';
-// export { default as guideRepository } from './guideRepository';
-// export { default as adminRepository } from './adminRepository';
-// export { default as tripRepository } from './tripRepository';
-// export { default as bookingRepository } from './bookingRepository';
+// Conditional exports based on environment
+let touristRepository: any;
+let guideRepository: any;
+let adminRepository: any;
+let tripRepository: any;
+let bookingRepository: any;
 
+if (useProductionDB) {
+    // PostgreSQL repositories for production
+    touristRepository = require('./touristRepository').default;
+    guideRepository = require('./guideRepository').default;
+    adminRepository = require('./adminRepository').default;
+    tripRepository = require('./tripRepository').default;
+    bookingRepository = require('./bookingRepository').default;
+    console.log('[DB] Using PostgreSQL repositories');
+} else {
+    // Mock repositories for development/testing
+    touristRepository = require('./mockTouristRepository').default;
+    guideRepository = require('./mockGuideRepository').default;
+    adminRepository = require('./mockAdminRepository').default;
+    tripRepository = require('./mockTripRepository').default;
+    bookingRepository = require('./mockBookingRepository').default;
+    console.log('[DB] Using mock repositories (development mode)');
+}
 
+export {
+    touristRepository,
+    guideRepository,
+    adminRepository,
+    tripRepository,
+    bookingRepository,
+};

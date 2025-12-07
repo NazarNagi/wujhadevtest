@@ -1,32 +1,82 @@
 /**
- * Email Service - Mock implementation for sending emails
+ * Email Service - Production-ready email sending
+ * 
+ * Supports two modes:
+ * 1. SMTP mode: Sends real emails when SMTP_HOST is configured
+ * 2. Mock mode: Logs emails to console when SMTP is not configured
  */
+
+import nodemailer from 'nodemailer';
 
 export interface EmailOptions {
   to: string;
   subject: string;
   body: string;
+  html?: string;
   attachments?: { filename: string; content: Buffer }[];
 }
 
+// Check if SMTP is configured
+const isSmtpConfigured = Boolean(process.env.SMTP_HOST && process.env.SMTP_USER);
+
+// Create transporter only if SMTP is configured
+let transporter: nodemailer.Transporter | null = null;
+
+if (isSmtpConfigured) {
+  transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: parseInt(process.env.SMTP_PORT || '587'),
+    secure: process.env.SMTP_SECURE === 'true',
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS,
+    },
+  });
+  console.log('[EMAIL] SMTP configured - emails will be sent');
+} else {
+  console.log('[EMAIL] SMTP not configured - emails will be logged to console');
+}
+
 /**
- * Sends an email (mock implementation)
+ * Sends an email (real or mock based on configuration)
  * @param options - Email options
  * @returns Promise resolving to success status
  */
 export async function sendEmail(options: EmailOptions): Promise<{ success: boolean; messageId: string }> {
-  // Mock implementation - log the email
-  console.log(`[EMAIL] Sending email to: ${options.to}`);
-  console.log(`[EMAIL] Subject: ${options.subject}`);
-  
-  // Simulate async operation
-  await new Promise((resolve) => setTimeout(resolve, 100));
-  
-  // Return mock success
-  return {
-    success: true,
-    messageId: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`,
-  };
+  const messageId = `msg_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
+
+  if (transporter && isSmtpConfigured) {
+    // Real SMTP sending
+    try {
+      const result = await transporter.sendMail({
+        from: process.env.SMTP_FROM || 'noreply@wujhatrip.com',
+        to: options.to,
+        subject: options.subject,
+        text: options.body,
+        html: options.html,
+        attachments: options.attachments?.map(a => ({
+          filename: a.filename,
+          content: a.content,
+        })),
+      });
+
+      console.log(`[EMAIL] Sent to: ${options.to} | Subject: ${options.subject}`);
+      return { success: true, messageId: result.messageId || messageId };
+    } catch (error) {
+      console.error(`[EMAIL] Failed to send to ${options.to}:`, error);
+      throw error;
+    }
+  } else {
+    // Mock implementation - log the email
+    console.log(`[EMAIL-MOCK] To: ${options.to}`);
+    console.log(`[EMAIL-MOCK] Subject: ${options.subject}`);
+    console.log(`[EMAIL-MOCK] Body: ${options.body.substring(0, 100)}...`);
+
+    // Simulate async operation
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    return { success: true, messageId };
+  }
 }
 
 /**

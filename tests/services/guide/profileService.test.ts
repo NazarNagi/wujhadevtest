@@ -23,15 +23,21 @@ import { resetMockGuides, addMockGuide, getMockGuideById } from '../../../src/re
 import { VerificationStatus } from '../../../src/models/Guide';
 import { UserRole } from '../../../src/types/enums';
 import { GUIDE } from '../../../src/config/constants';
+import { hashPassword } from '../../../src/utils/generators';
+
+// Standard test password - must match what's used in the test cases
+const TEST_PASSWORD = 'Test1234!';
 
 describe('Guide Profile Service', () => {
   const testGuideId = 'guide-profile-001';
+  let testPasswordHash: string;
 
-  const testGuide = {
+  // Create test guide template (password hash will be set in beforeEach)
+  const createTestGuide = (passwordHash: string) => ({
     id: testGuideId,
     email: 'profile.guide@test.com',
     phone: '+966501234567',
-    password: 'hashed_TestPassword123_1699999999999',
+    password: passwordHash,
     role: UserRole.GUIDE,
     firstName: 'Profile',
     lastName: 'Guide',
@@ -64,11 +70,13 @@ describe('Guide Profile Service', () => {
     isEmailVerified: true,
     createdAt: new Date(),
     updatedAt: new Date(),
-  };
+  });
 
   beforeEach(() => {
     resetMockGuides();
-    addMockGuide(testGuide as any);
+    // Generate bcrypt hash for test password
+    testPasswordHash = hashPassword(TEST_PASSWORD);
+    addMockGuide(createTestGuide(testPasswordHash) as any);
   });
 
   describe('getGuideProfile', () => {
@@ -139,7 +147,7 @@ describe('Guide Profile Service', () => {
 
     it('should throw error for bio exceeding max length', async () => {
       const longBio = 'a'.repeat(GUIDE.MAX_BIO_LENGTH + 1);
-      
+
       await expect(
         updateGuideProfile(testGuideId, { bio: longBio })
       ).rejects.toThrow(GuideProfileError);
@@ -159,7 +167,7 @@ describe('Guide Profile Service', () => {
 
     it('should throw error for too many languages', async () => {
       const tooManyLanguages = Array(GUIDE.MAX_LANGUAGES + 1).fill('Language');
-      
+
       await expect(
         updateGuideProfile(testGuideId, { languages: tooManyLanguages })
       ).rejects.toThrow(GuideProfileError);
@@ -167,7 +175,7 @@ describe('Guide Profile Service', () => {
 
     it('should throw error for too many specialties', async () => {
       const tooManySpecialties = Array(GUIDE.MAX_SPECIALTIES + 1).fill('Specialty');
-      
+
       await expect(
         updateGuideProfile(testGuideId, { specialties: tooManySpecialties })
       ).rejects.toThrow(GuideProfileError);
@@ -200,7 +208,7 @@ describe('Guide Profile Service', () => {
       const result = await uploadProfileImage(testGuideId, imageUrl);
 
       expect(result).toBe(imageUrl);
-      
+
       const guide = getMockGuideById(testGuideId);
       expect(guide?.profileImage).toBe(imageUrl);
     });
@@ -218,7 +226,7 @@ describe('Guide Profile Service', () => {
       const result = await uploadCoverImage(testGuideId, imageUrl);
 
       expect(result).toBe(imageUrl);
-      
+
       const guide = getMockGuideById(testGuideId);
       expect(guide?.coverImage).toBe(imageUrl);
     });
@@ -247,7 +255,7 @@ describe('Guide Profile Service', () => {
 
     it('should throw error for bio exceeding max length', async () => {
       const longBio = 'a'.repeat(GUIDE.MAX_BIO_LENGTH + 1);
-      
+
       await expect(updateBio(testGuideId, longBio)).rejects.toThrow(
         GuideProfileError
       );
@@ -271,7 +279,7 @@ describe('Guide Profile Service', () => {
 
     it('should throw error for too many languages', async () => {
       const tooManyLanguages = Array(GUIDE.MAX_LANGUAGES + 1).fill('Language');
-      
+
       await expect(updateLanguages(testGuideId, tooManyLanguages)).rejects.toThrow(
         GuideProfileError
       );
@@ -295,7 +303,7 @@ describe('Guide Profile Service', () => {
 
     it('should throw error for too many specialties', async () => {
       const tooManySpecialties = Array(GUIDE.MAX_SPECIALTIES + 1).fill('Specialty');
-      
+
       await expect(
         updateSpecialties(testGuideId, tooManySpecialties)
       ).rejects.toThrow(GuideProfileError);
@@ -397,7 +405,7 @@ describe('Guide Profile Service', () => {
     it('should throw error when guide is already verified', async () => {
       // Update guide to verified status
       addMockGuide({
-        ...testGuide,
+        ...createTestGuide(testPasswordHash),
         id: 'verified-guide-001',
         email: 'verified@test.com',
         verificationStatus: VerificationStatus.VERIFIED,
@@ -425,11 +433,12 @@ describe('Guide Profile Service', () => {
 
   describe('changePassword', () => {
     it('should change password successfully', async () => {
-      await changePassword(testGuideId, 'TestPassword123', 'NewPassword456');
-      
-      // Verify password was changed (can't directly check, but no error means success)
+      // Use TEST_PASSWORD which matches the bcrypt hash created in beforeEach
+      await changePassword(testGuideId, TEST_PASSWORD, 'NewPassword456!');
+
+      // Verify password was changed by checking it's different from original hash
       const guide = getMockGuideById(testGuideId);
-      expect(guide?.password).not.toBe('hashed_TestPassword123_1699999999999');
+      expect(guide?.password).not.toBe(testPasswordHash);
     });
 
     it('should throw error for non-existent guide', async () => {
@@ -446,7 +455,7 @@ describe('Guide Profile Service', () => {
 
     it('should throw error for invalid new password', async () => {
       await expect(
-        changePassword(testGuideId, 'TestPassword123', 'weak')
+        changePassword(testGuideId, TEST_PASSWORD, 'weak')
       ).rejects.toThrow(GuideProfileError);
     });
   });
