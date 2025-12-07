@@ -14,7 +14,7 @@ import {
 } from '../../types/dto/admin/withdrawal';
 import { PaginatedResult } from '../../types/dto';
 import { NotificationType, Currency } from '../../types/enums';
-import { getMockAdminById } from '../../repositories/mockData/admins';
+import { adminRepository } from '../../db/repositories';
 import { getMockGuideById } from '../../repositories/mockData/guides';
 import {
   getMockWithdrawalRequests,
@@ -45,8 +45,8 @@ export class WithdrawalError extends Error {
 /**
  * Verify admin exists and is active
  */
-function verifyAdmin(adminId: string): void {
-  const admin = getMockAdminById(adminId);
+async function verifyAdmin(adminId: string): Promise<void> {
+  const admin = await adminRepository.findById(adminId);
   if (!admin) {
     throw new WithdrawalError('Admin not found', 'ADMIN_NOT_FOUND');
   }
@@ -122,7 +122,7 @@ export async function getWithdrawalRequests(
   adminId: string,
   filters?: WithdrawalFilters
 ): Promise<PaginatedResult<AdminWithdrawalRequest>> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   let withdrawals = getMockWithdrawalRequests();
 
@@ -199,7 +199,7 @@ export async function getWithdrawalDetails(
   adminId: string,
   withdrawalId: string
 ): Promise<WithdrawalDetails> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const withdrawal = getMockWithdrawalRequestById(withdrawalId);
   if (!withdrawal) {
@@ -256,8 +256,8 @@ export async function approveWithdrawal(
   withdrawalId: string,
   notes?: string
 ): Promise<AdminWithdrawalRequest> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   const withdrawal = getMockWithdrawalRequestById(withdrawalId);
   if (!withdrawal) {
@@ -327,8 +327,8 @@ export async function rejectWithdrawal(
   withdrawalId: string,
   reason: string
 ): Promise<AdminWithdrawalRequest> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   if (!reason || reason.trim().length === 0) {
     throw new WithdrawalError('Rejection reason is required', 'REASON_REQUIRED');
@@ -411,8 +411,8 @@ export async function markWithdrawalProcessing(
   withdrawalId: string,
   transactionRef?: string
 ): Promise<AdminWithdrawalRequest> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   const withdrawal = getMockWithdrawalRequestById(withdrawalId);
   if (!withdrawal) {
@@ -480,8 +480,8 @@ export async function completeWithdrawal(
   withdrawalId: string,
   data: CompleteWithdrawalData
 ): Promise<AdminWithdrawalRequest> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   if (!data.transactionRef) {
     throw new WithdrawalError('Transaction reference is required', 'TRANSACTION_REF_REQUIRED');
@@ -559,7 +559,7 @@ export async function completeWithdrawal(
  * @returns Withdrawal statistics
  */
 export async function getWithdrawalStats(adminId: string): Promise<WithdrawalStats> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const withdrawals = getMockWithdrawalRequests();
   const now = new Date();
@@ -640,7 +640,7 @@ export async function getWithdrawalsNearingAutoApproval(
   adminId: string,
   daysThreshold: number = 1
 ): Promise<AdminWithdrawalRequest[]> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const withdrawals = getMockWithdrawalRequests();
   const now = new Date();
@@ -663,8 +663,8 @@ export async function getWithdrawalsNearingAutoApproval(
  * @returns Auto-approval result
  */
 export async function processWithdrawalAutoApprovals(adminId: string): Promise<WithdrawalAutoApprovalResult> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   const withdrawals = getMockWithdrawalRequests();
   const now = new Date();

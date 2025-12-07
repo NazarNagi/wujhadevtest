@@ -146,7 +146,7 @@ describe('Guide Authentication Service', () => {
     });
 
     it('should throw error for non-existent guide', async () => {
-      await expect(logoutGuide('non-existent-id')).rejects.toThrow(GuideAuthError);
+      await expect(logoutGuide('00000000-0000-0000-0000-000000000000')).rejects.toThrow(GuideAuthError);
     });
   });
 

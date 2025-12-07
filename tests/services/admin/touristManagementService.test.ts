@@ -54,7 +54,7 @@ describe('Tourist Management Service', () => {
 
     it('should throw error for non-existent admin', async () => {
       await expect(
-        TouristManagementService.getTourists('non-existent-admin')
+        TouristManagementService.getTourists('00000000-0000-0000-0000-000000000000')
       ).rejects.toThrow('Admin not found');
     });
   });

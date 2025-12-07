@@ -36,7 +36,7 @@ import {
   PeriodComparisonData,
 } from '../../types/dto/admin/dashboard';
 import { Currency, BookingStatus, PaymentStatus } from '../../types/enums';
-import { getMockAdminById } from '../../repositories/mockData/admins';
+import { adminRepository } from '../../db/repositories';
 import { getMockTourists } from '../../repositories/mockData/tourists';
 import { getMockGuides } from '../../repositories/mockData/guides';
 import { getMockTrips } from '../../repositories/mockData/trips';
@@ -67,8 +67,8 @@ export class DashboardError extends Error {
  * @param adminId - Admin ID to verify
  * @throws DashboardError if admin is not found
  */
-function verifyAdmin(adminId: string): void {
-  const admin = getMockAdminById(adminId);
+async function verifyAdmin(adminId: string): Promise<void> {
+  const admin = await adminRepository.findById(adminId);
   if (!admin) {
     throw new DashboardError('Admin not found', 'ADMIN_NOT_FOUND');
   }
@@ -230,7 +230,7 @@ function isSameDay(date1: Date, date2: Date): boolean {
  * @returns Dashboard overview with all key metrics
  */
 export async function getDashboardOverview(adminId: string): Promise<DashboardOverview> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const summary = await getDashboardSummary(adminId);
   const revenueAnalytics = await getRevenueAnalytics(adminId, 'month');
@@ -260,7 +260,7 @@ export async function getDashboardOverview(adminId: string): Promise<DashboardOv
  * @returns Dashboard summary with 8 summary cards
  */
 export async function getDashboardSummary(adminId: string): Promise<DashboardSummary> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const tourists = getMockTourists();
   const guides = getMockGuides();
@@ -275,12 +275,12 @@ export async function getDashboardSummary(adminId: string): Promise<DashboardSum
   // Calculate current period revenue - include both COMPLETED and CONFIRMED bookings
   const currentRevenue = bookings
     .filter((b) => (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED) &&
-                   isDateInRange(b.createdAt, currentStart, currentEnd))
+      isDateInRange(b.createdAt, currentStart, currentEnd))
     .reduce((sum, b) => sum + b.totalPrice, 0);
 
   const prevRevenue = bookings
     .filter((b) => (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED) &&
-                   isDateInRange(b.createdAt, prevStart, prevEnd))
+      isDateInRange(b.createdAt, prevStart, prevEnd))
     .reduce((sum, b) => sum + b.totalPrice, 0);
 
   // Calculate current period bookings
@@ -361,7 +361,7 @@ export async function getRevenueAnalytics(
   startDate?: Date,
   endDate?: Date
 ): Promise<RevenueAnalytics> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const bookings = getMockBookings();
   const { start, end } = period === 'custom' && startDate && endDate
@@ -372,14 +372,14 @@ export async function getRevenueAnalytics(
   // Current period revenue from completed bookings
   const currentBookings = bookings.filter(
     (b) => (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED) &&
-           isDateInRange(b.createdAt, start, end)
+      isDateInRange(b.createdAt, start, end)
   );
   const totalRevenue = currentBookings.reduce((sum, b) => sum + b.totalPrice, 0);
 
   // Previous period revenue
   const prevBookings = bookings.filter(
     (b) => (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED) &&
-           isDateInRange(b.createdAt, prevStart, prevEnd)
+      isDateInRange(b.createdAt, prevStart, prevEnd)
   );
   const prevRevenue = prevBookings.reduce((sum, b) => sum + b.totalPrice, 0);
 
@@ -393,7 +393,7 @@ export async function getRevenueAnalytics(
     return bookings
       .filter(
         (b) => (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED) &&
-               isSameDay(b.createdAt, date)
+          isSameDay(b.createdAt, date)
       )
       .reduce((sum, b) => sum + b.totalPrice, 0);
   });
@@ -429,7 +429,7 @@ export async function getRevenueByCategory(
   adminId: string,
   period: AnalyticsPeriod
 ): Promise<RevenueByCategoryData> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const bookings = getMockBookings();
   const trips = getMockTrips();
@@ -438,7 +438,7 @@ export async function getRevenueByCategory(
   // Filter bookings in period
   const periodBookings = bookings.filter(
     (b) => (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED) &&
-           isDateInRange(b.createdAt, start, end)
+      isDateInRange(b.createdAt, start, end)
   );
 
   // Group by category
@@ -487,7 +487,7 @@ export async function getRevenueByDestination(
   adminId: string,
   period: AnalyticsPeriod
 ): Promise<RevenueByDestinationData> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const bookings = getMockBookings();
   const trips = getMockTrips();
@@ -496,7 +496,7 @@ export async function getRevenueByDestination(
   // Filter bookings in period
   const periodBookings = bookings.filter(
     (b) => (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED) &&
-           isDateInRange(b.createdAt, start, end)
+      isDateInRange(b.createdAt, start, end)
   );
 
   // Group by destination
@@ -543,7 +543,7 @@ export async function getBookingAnalytics(
   adminId: string,
   period: AnalyticsPeriod
 ): Promise<BookingAnalytics> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const bookings = getMockBookings();
   const { start, end } = getDateRangeForPeriod(period);
@@ -608,7 +608,7 @@ export async function getBookingFunnel(
   adminId: string,
   period: AnalyticsPeriod
 ): Promise<BookingFunnelData> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const bookings = getMockBookings();
   const { start, end } = getDateRangeForPeriod(period);
@@ -618,13 +618,13 @@ export async function getBookingFunnel(
 
   // Define funnel stages
   const initiated = totalBookings;
-  const pending = periodBookings.filter((b) => 
-    b.status === BookingStatus.PENDING || 
-    b.status === BookingStatus.CONFIRMED || 
+  const pending = periodBookings.filter((b) =>
+    b.status === BookingStatus.PENDING ||
+    b.status === BookingStatus.CONFIRMED ||
     b.status === BookingStatus.COMPLETED
   ).length;
-  const confirmed = periodBookings.filter((b) => 
-    b.status === BookingStatus.CONFIRMED || 
+  const confirmed = periodBookings.filter((b) =>
+    b.status === BookingStatus.CONFIRMED ||
     b.status === BookingStatus.COMPLETED
   ).length;
   const completed = periodBookings.filter((b) => b.status === BookingStatus.COMPLETED).length;
@@ -673,7 +673,7 @@ export async function getUserGrowthAnalytics(
   adminId: string,
   period: AnalyticsPeriod
 ): Promise<UserGrowthAnalytics> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const tourists = getMockTourists();
   const guides = getMockGuides();
@@ -721,7 +721,7 @@ export async function getUserGrowthAnalytics(
  * @returns User activity metrics
  */
 export async function getUserActivityMetrics(adminId: string): Promise<UserActivityMetrics> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const tourists = getMockTourists();
   const guides = getMockGuides();
@@ -750,7 +750,7 @@ export async function getUserActivityMetrics(adminId: string): Promise<UserActiv
 
   const totalUsers = tourists.length + guides.length;
   const newUsersThisMonth = tourists.filter((t) => t.createdAt >= monthAgo).length +
-                            guides.filter((g) => g.createdAt >= monthAgo).length;
+    guides.filter((g) => g.createdAt >= monthAgo).length;
   const returningUsers = monthlyActiveUsers - newUsersThisMonth;
 
   return {
@@ -776,7 +776,7 @@ export async function getTopPerformingGuides(
   limit: number = 10,
   sortBy: 'revenue' | 'bookings' | 'rating' = 'revenue'
 ): Promise<TopGuidesData> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const guides = getMockGuides();
   const bookings = getMockBookings();
@@ -785,7 +785,7 @@ export async function getTopPerformingGuides(
   const guideStats: TopGuideItem[] = guides.map((guide) => {
     const guideBookings = bookings.filter(
       (b) => b.guideId === guide.id &&
-             (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED)
+        (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED)
     );
     const totalRevenue = guideBookings.reduce((sum, b) => sum + b.totalPrice, 0);
     const totalBookings = guideBookings.length;
@@ -857,7 +857,7 @@ export async function getGuidePerformanceDistribution(
   const guideRevenues = guides.map((guide) => {
     const guideBookings = bookings.filter(
       (b) => b.guideId === guide.id &&
-             (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED)
+        (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED)
     );
     return guideBookings.reduce((sum, b) => sum + b.totalPrice * guideRevenuePercentage, 0);
   });
@@ -915,7 +915,7 @@ export async function getTopPerformingTrips(
     const guide = guides.find((g) => g.id === trip.guideId);
     const tripBookings = bookings.filter(
       (b) => b.tripId === trip.id &&
-             (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED)
+        (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED)
     );
     const totalRevenue = tripBookings.reduce((sum, b) => sum + b.totalPrice, 0);
     const totalBookings = tripBookings.length;
@@ -973,7 +973,7 @@ export async function getTripsByDestinationAnalytics(
   for (const trip of trips) {
     const tripBookings = bookings.filter(
       (b) => b.tripId === trip.id &&
-             (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED)
+        (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED)
     );
     const totalRevenue = tripBookings.reduce((sum, b) => sum + b.totalPrice, 0);
 
@@ -1001,14 +1001,14 @@ export async function getTripsByDestinationAnalytics(
     .sort((a, b) => b.bookingCount - a.bookingCount);
 
   // Find top performers
-  const mostPopular = destinations.length > 0 
-    ? destinations.reduce((prev, curr) => curr.bookingCount > prev.bookingCount ? curr : prev).destination 
+  const mostPopular = destinations.length > 0
+    ? destinations.reduce((prev, curr) => curr.bookingCount > prev.bookingCount ? curr : prev).destination
     : 'N/A';
-  const highestRevenue = destinations.length > 0 
-    ? destinations.reduce((prev, curr) => curr.totalRevenue > prev.totalRevenue ? curr : prev).destination 
+  const highestRevenue = destinations.length > 0
+    ? destinations.reduce((prev, curr) => curr.totalRevenue > prev.totalRevenue ? curr : prev).destination
     : 'N/A';
-  const highestRated = destinations.length > 0 
-    ? destinations.reduce((prev, curr) => curr.averageRating > prev.averageRating ? curr : prev).destination 
+  const highestRated = destinations.length > 0
+    ? destinations.reduce((prev, curr) => curr.averageRating > prev.averageRating ? curr : prev).destination
     : 'N/A';
 
   return {
@@ -1044,7 +1044,7 @@ export async function getTripsByCategoryAnalytics(
   for (const trip of trips) {
     const tripBookings = bookings.filter(
       (b) => b.tripId === trip.id &&
-             (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED)
+        (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED)
     );
     const totalRevenue = tripBookings.reduce((sum, b) => sum + b.totalPrice, 0);
 
@@ -1112,7 +1112,7 @@ export async function getPlatformEarnings(
   // Filter bookings in period
   const periodBookings = bookings.filter(
     (b) => (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED) &&
-           isDateInRange(b.createdAt, start, end)
+      isDateInRange(b.createdAt, start, end)
   );
 
   const grossRevenue = periodBookings.reduce((sum, b) => sum + b.totalPrice, 0);
@@ -1124,7 +1124,7 @@ export async function getPlatformEarnings(
   const timeline = generateTimelineData(days, (date) => {
     const dayBookings = bookings.filter(
       (b) => (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED) &&
-             isSameDay(b.createdAt, date)
+        isSameDay(b.createdAt, date)
     );
     const dayRevenue = dayBookings.reduce((sum, b) => sum + b.totalPrice, 0);
     return dayRevenue * (PLATFORM_FEE_PERCENTAGE / 100);
@@ -1429,11 +1429,11 @@ export async function getPeriodComparison(
     case 'revenue':
       currentValue = bookings
         .filter((b) => (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED) &&
-                       isDateInRange(b.createdAt, currentStart, currentEnd))
+          isDateInRange(b.createdAt, currentStart, currentEnd))
         .reduce((sum, b) => sum + b.totalPrice, 0);
       previousValue = bookings
         .filter((b) => (b.status === BookingStatus.COMPLETED || b.status === BookingStatus.CONFIRMED) &&
-                       isDateInRange(b.createdAt, prevStart, prevEnd))
+          isDateInRange(b.createdAt, prevStart, prevEnd))
         .reduce((sum, b) => sum + b.totalPrice, 0);
       break;
 

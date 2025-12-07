@@ -111,7 +111,7 @@ describe('Dashboard Service', () => {
 
     it('should throw error for invalid admin', async () => {
       await expect(
-        DashboardService.getDashboardOverview('invalid-admin-id')
+        DashboardService.getDashboardOverview('00000000-0000-0000-0000-000000000000')
       ).rejects.toThrow('Admin not found');
     });
   });
@@ -666,13 +666,13 @@ describe('Dashboard Service', () => {
   describe('Error Handling', () => {
     it('should throw DashboardError for invalid admin', async () => {
       await expect(
-        DashboardService.getDashboardSummary('invalid-id')
+        DashboardService.getDashboardSummary('00000000-0000-0000-0000-000000000001')
       ).rejects.toThrow('Admin not found');
     });
 
     it('should have proper error code', async () => {
       try {
-        await DashboardService.getDashboardSummary('invalid-id');
+        await DashboardService.getDashboardSummary('00000000-0000-0000-0000-000000000001');
       } catch (error: any) {
         expect(error.code).toBe('ADMIN_NOT_FOUND');
       }

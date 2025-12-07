@@ -21,7 +21,7 @@ import {
 import { getMockTripById } from '../../repositories/mockData/trips';
 import { getMockGuideById } from '../../repositories/mockData/guides';
 import { getMockTouristById } from '../../repositories/mockData/tourists';
-import { getMockAdminById } from '../../repositories/mockData/admins';
+import { adminRepository } from '../../db/repositories';
 import { addMockAuditLog } from '../../repositories/mockData/auditLogs';
 import { addMockNotification } from '../../repositories/mockData/stores';
 import { NotificationType } from '../../types/enums';
@@ -43,8 +43,8 @@ export class ReviewModerationError extends Error {
 /**
  * Verify admin exists and is active
  */
-function verifyAdmin(adminId: string): void {
-  const admin = getMockAdminById(adminId);
+async function verifyAdmin(adminId: string): Promise<void> {
+  const admin = await adminRepository.findById(adminId);
   if (!admin) {
     throw new ReviewModerationError('Admin not found', 'ADMIN_NOT_FOUND');
   }
@@ -109,7 +109,7 @@ export async function getAllReviews(
   adminId: string,
   filters?: ReviewModerationFilters
 ): Promise<PaginatedResult<AdminReviewListItem>> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   let reviews = getMockReviews();
 
@@ -199,7 +199,7 @@ export async function getAllReviews(
  * @returns Array of reported reviews
  */
 export async function getReportedReviews(adminId: string): Promise<ReportedReview[]> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const reviews = getMockReviews().filter(
     (r) => r.isReported && r.report && (r.status || 'visible') === 'visible'
@@ -221,7 +221,7 @@ export async function getReviewDetails(
   adminId: string,
   reviewId: string
 ): Promise<AdminReviewDetails> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const review = getMockReviewById(reviewId);
   if (!review) {
@@ -243,8 +243,8 @@ export async function hideReview(
   reviewId: string,
   reason: string
 ): Promise<Review> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   if (!reason || reason.trim().length === 0) {
     throw new ReviewModerationError('Hide reason is required', 'REASON_REQUIRED');
@@ -318,8 +318,8 @@ export async function unhideReview(
   reviewId: string,
   notes?: string
 ): Promise<Review> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   const review = getMockReviewById(reviewId);
   if (!review) {
@@ -371,8 +371,8 @@ export async function deleteReview(
   reviewId: string,
   reason: string
 ): Promise<void> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   if (!reason || reason.trim().length === 0) {
     throw new ReviewModerationError('Deletion reason is required', 'REASON_REQUIRED');
@@ -441,8 +441,8 @@ export async function dismissReviewReport(
   reviewId: string,
   notes?: string
 ): Promise<Review> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   const review = getMockReviewById(reviewId);
   if (!review) {
@@ -487,7 +487,7 @@ export async function dismissReviewReport(
  * @returns Review statistics
  */
 export async function getReviewStats(adminId: string): Promise<AdminReviewStats> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const reviews = getMockReviews();
   const now = new Date();

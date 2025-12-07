@@ -17,7 +17,7 @@ import {
   getMockTouristById,
   updateMockTourist,
 } from '../../repositories/mockData/tourists';
-import { getMockAdminById } from '../../repositories/mockData/admins';
+import { adminRepository } from '../../db/repositories';
 import { getMockBookingsByTourist } from '../../repositories/mockData/bookings';
 import { addMockAuditLog } from '../../repositories/mockData/auditLogs';
 import { addMockNotification } from '../../repositories/mockData/stores';
@@ -40,8 +40,8 @@ export class TouristManagementError extends Error {
 /**
  * Verify admin exists and is active
  */
-function verifyAdmin(adminId: string): void {
-  const admin = getMockAdminById(adminId);
+async function verifyAdmin(adminId: string): Promise<void> {
+  const admin = await adminRepository.findById(adminId);
   if (!admin) {
     throw new TouristManagementError('Admin not found', 'ADMIN_NOT_FOUND');
   }
@@ -101,7 +101,7 @@ export async function getTourists(
   adminId: string,
   filters?: TouristFilters
 ): Promise<PaginatedResult<TouristListItem>> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   let tourists = getMockTourists();
 
@@ -176,7 +176,7 @@ export async function getTouristDetails(
   adminId: string,
   touristId: string
 ): Promise<TouristDetails> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const tourist = getMockTouristById(touristId);
   if (!tourist) {
@@ -198,8 +198,8 @@ export async function suspendTourist(
   touristId: string,
   reason: string
 ): Promise<Tourist> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   if (!reason || reason.trim().length === 0) {
     throw new TouristManagementError('Suspension reason is required', 'REASON_REQUIRED');
@@ -273,8 +273,8 @@ export async function reactivateTourist(
   touristId: string,
   notes?: string
 ): Promise<Tourist> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   const tourist = getMockTouristById(touristId);
   if (!tourist) {
@@ -337,8 +337,8 @@ export async function deleteTouristAccount(
   touristId: string,
   reason: string
 ): Promise<void> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   if (!reason || reason.trim().length === 0) {
     throw new TouristManagementError('Deletion reason is required', 'REASON_REQUIRED');
@@ -404,7 +404,7 @@ export async function getTouristBookingHistory(
   adminId: string,
   touristId: string
 ): Promise<Booking[]> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const tourist = getMockTouristById(touristId);
   if (!tourist) {
@@ -420,7 +420,7 @@ export async function getTouristBookingHistory(
  * @returns Tourist statistics
  */
 export async function getTouristStats(adminId: string): Promise<TouristStats> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const tourists = getMockTourists();
   const now = new Date();

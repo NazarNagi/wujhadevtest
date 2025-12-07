@@ -13,7 +13,7 @@ import {
 import { PaginatedResult } from '../../types/dto';
 import { getMockTrips, getMockTripById } from '../../repositories/mockData/trips';
 import { getMockGuideById } from '../../repositories/mockData/guides';
-import { getMockAdminById } from '../../repositories/mockData/admins';
+import { adminRepository } from '../../db/repositories';
 import { getMockBookingsByTrip } from '../../repositories/mockData/bookings';
 import { addMockAuditLog } from '../../repositories/mockData/auditLogs';
 import { addMockNotification } from '../../repositories/mockData/stores';
@@ -65,8 +65,8 @@ export class TripManagementError extends Error {
 /**
  * Verify admin exists and is active
  */
-function verifyAdmin(adminId: string): void {
-  const admin = getMockAdminById(adminId);
+async function verifyAdmin(adminId: string): Promise<void> {
+  const admin = await adminRepository.findById(adminId);
   if (!admin) {
     throw new TripManagementError('Admin not found', 'ADMIN_NOT_FOUND');
   }
@@ -137,7 +137,7 @@ export async function getAllTrips(
   adminId: string,
   filters?: TripManagementFilters
 ): Promise<PaginatedResult<AdminTripListItem>> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   let trips = getMutableTrips();
 
@@ -227,7 +227,7 @@ export async function getAdminTripDetails(
   adminId: string,
   tripId: string
 ): Promise<AdminTripDetails> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const trip = getTripFromStore(tripId) || getMockTripById(tripId);
   if (!trip) {
@@ -249,8 +249,8 @@ export async function suspendTrip(
   tripId: string,
   reason: string
 ): Promise<Trip> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   if (!reason || reason.trim().length === 0) {
     throw new TripManagementError('Suspension reason is required', 'REASON_REQUIRED');
@@ -319,8 +319,8 @@ export async function reactivateTrip(
   tripId: string,
   notes?: string
 ): Promise<Trip> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   const trip = getTripFromStore(tripId) || getMockTripById(tripId);
   if (!trip) {
@@ -384,8 +384,8 @@ export async function deleteTrip(
   tripId: string,
   reason: string
 ): Promise<void> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   if (!reason || reason.trim().length === 0) {
     throw new TripManagementError('Deletion reason is required', 'REASON_REQUIRED');
@@ -446,8 +446,8 @@ export async function featureTrip(
   tripId: string,
   duration?: number
 ): Promise<Trip> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   const trip = getTripFromStore(tripId) || getMockTripById(tripId);
   if (!trip) {
@@ -519,8 +519,8 @@ export async function unfeatureTrip(
   adminId: string,
   tripId: string
 ): Promise<Trip> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   const trip = getTripFromStore(tripId) || getMockTripById(tripId);
   if (!trip) {
@@ -566,7 +566,7 @@ export async function unfeatureTrip(
  * @returns Trip statistics
  */
 export async function getTripStats(adminId: string): Promise<AdminTripStats> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const trips = getMutableTrips();
   const now = new Date();

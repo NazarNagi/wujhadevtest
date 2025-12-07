@@ -10,7 +10,7 @@ import {
   getMockGuideById,
   updateMockGuide,
 } from '../../repositories/mockData/guides';
-import { getMockAdminById } from '../../repositories/mockData/admins';
+import { adminRepository } from '../../db/repositories';
 import { addMockAuditLog } from '../../repositories/mockData/auditLogs';
 import { addMockNotification } from '../../repositories/mockData/stores';
 import { NotificationType } from '../../types/enums';
@@ -91,7 +91,7 @@ export async function getGuidesNearingAutoApproval(daysThreshold: number): Promi
     }
 
     const autoApprovalDate = guide.autoApprovalEligibleAt || calculateAutoApprovalDate(guide.createdAt);
-    
+
     // Include if auto-approval date is within threshold or has passed
     return autoApprovalDate <= thresholdDate;
   });
@@ -205,7 +205,7 @@ export async function processAutoApprovals(): Promise<AutoApprovalResult> {
  * @returns AutoApprovalResult
  */
 export async function triggerAutoApprovalCheck(adminId: string): Promise<AutoApprovalResult> {
-  const admin = getMockAdminById(adminId);
+  const admin = await adminRepository.findById(adminId);
   if (!admin) {
     throw new AutoApprovalError('Admin not found', 'ADMIN_NOT_FOUND');
   }

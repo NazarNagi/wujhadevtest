@@ -249,7 +249,7 @@ describe('Auto-Approval Service', () => {
 
     it('should throw error for non-existent admin', async () => {
       await expect(
-        AutoApprovalService.triggerAutoApprovalCheck('non-existent-admin')
+        AutoApprovalService.triggerAutoApprovalCheck('00000000-0000-0000-0000-000000000000')
       ).rejects.toThrow('Admin not found');
     });
   });

@@ -17,7 +17,7 @@ import {
   getMockGuideById,
   updateMockGuide,
 } from '../../repositories/mockData/guides';
-import { getMockAdminById } from '../../repositories/mockData/admins';
+import { adminRepository } from '../../db/repositories';
 import { addMockAuditLog } from '../../repositories/mockData/auditLogs';
 import { addMockNotification } from '../../repositories/mockData/stores';
 import { getMockBookings } from '../../repositories/mockData/bookings';
@@ -42,8 +42,8 @@ export class GuideManagementError extends Error {
 /**
  * Verify admin exists and is active
  */
-function verifyAdmin(adminId: string): void {
-  const admin = getMockAdminById(adminId);
+async function verifyAdmin(adminId: string): Promise<void> {
+  const admin = await adminRepository.findById(adminId);
   if (!admin) {
     throw new GuideManagementError('Admin not found', 'ADMIN_NOT_FOUND');
   }
@@ -106,7 +106,7 @@ export async function getGuides(
   adminId: string,
   filters?: GuideManagementFilters
 ): Promise<PaginatedResult<GuideListItem>> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   let guides = getMockGuides();
 
@@ -185,7 +185,7 @@ export async function getGuideDetails(
   adminId: string,
   guideId: string
 ): Promise<AdminGuideDetails> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const guide = getMockGuideById(guideId);
   if (!guide) {
@@ -207,8 +207,8 @@ export async function suspendGuide(
   guideId: string,
   reason: string
 ): Promise<Guide> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   if (!reason || reason.trim().length === 0) {
     throw new GuideManagementError('Suspension reason is required', 'REASON_REQUIRED');
@@ -282,8 +282,8 @@ export async function reactivateGuide(
   guideId: string,
   notes?: string
 ): Promise<Guide> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   const guide = getMockGuideById(guideId);
   if (!guide) {
@@ -346,8 +346,8 @@ export async function deleteGuideAccount(
   guideId: string,
   reason: string
 ): Promise<void> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   if (!reason || reason.trim().length === 0) {
     throw new GuideManagementError('Deletion reason is required', 'REASON_REQUIRED');
@@ -413,7 +413,7 @@ export async function getGuidePerformance(
   adminId: string,
   guideId: string
 ): Promise<GuidePerformance> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const guide = getMockGuideById(guideId);
   if (!guide) {
@@ -461,7 +461,7 @@ export async function getGuidePerformance(
  * @returns Guide statistics
  */
 export async function getGuideStats(adminId: string): Promise<GuideStats> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const guides = getMockGuides();
   const now = new Date();

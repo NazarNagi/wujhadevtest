@@ -99,7 +99,7 @@ describe('Review Moderation Service', () => {
 
     it('should throw error for non-existent admin', async () => {
       await expect(
-        ReviewModerationService.getAllReviews('non-existent-admin')
+        ReviewModerationService.getAllReviews('00000000-0000-0000-0000-000000000000')
       ).rejects.toThrow('Admin not found');
     });
   });

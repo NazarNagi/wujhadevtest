@@ -63,7 +63,7 @@ describe('Guide Management Service', () => {
 
     it('should throw error for non-existent admin', async () => {
       await expect(
-        GuideManagementService.getGuides('non-existent-admin')
+        GuideManagementService.getGuides('00000000-0000-0000-0000-000000000000')
       ).rejects.toThrow('Admin not found');
     });
   });

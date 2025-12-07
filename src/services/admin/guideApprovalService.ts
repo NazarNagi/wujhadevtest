@@ -16,7 +16,7 @@ import {
   getMockGuideById,
   updateMockGuide,
 } from '../../repositories/mockData/guides';
-import { getMockAdminById } from '../../repositories/mockData/admins';
+import { adminRepository } from '../../db/repositories';
 import { addMockAuditLog } from '../../repositories/mockData/auditLogs';
 import { addMockNotification } from '../../repositories/mockData/stores';
 import { NotificationType } from '../../types/enums';
@@ -60,7 +60,7 @@ function calculateDaysUntilAutoApproval(autoApprovalDate: Date): number {
 function mapGuideToApplication(guide: Guide): GuideApplication {
   const submittedAt = guide.verificationSubmittedAt || guide.createdAt;
   const autoApprovalDate = guide.autoApprovalEligibleAt || calculateAutoApprovalDate(guide.createdAt);
-  
+
   return {
     id: `app-${guide.id}`,
     guideId: guide.id,
@@ -84,7 +84,7 @@ function mapGuideToApplication(guide: Guide): GuideApplication {
  */
 function mapGuideToApplicationDetails(guide: Guide): GuideApplicationDetails {
   const base = mapGuideToApplication(guide);
-  
+
   return {
     ...base,
     hourlyRate: guide.hourlyRate,
@@ -99,8 +99,8 @@ function mapGuideToApplicationDetails(guide: Guide): GuideApplicationDetails {
 /**
  * Verify admin exists and is active
  */
-function verifyAdmin(adminId: string): void {
-  const admin = getMockAdminById(adminId);
+async function verifyAdmin(adminId: string): Promise<void> {
+  const admin = await adminRepository.findById(adminId);
   if (!admin) {
     throw new GuideApprovalError('Admin not found', 'ADMIN_NOT_FOUND');
   }
@@ -119,7 +119,7 @@ export async function getGuideApplications(
   adminId: string,
   filters?: GuideApplicationFilters
 ): Promise<GuideApplication[]> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   let guides = getMockGuides();
 
@@ -142,7 +142,7 @@ export async function getGuideApplications(
   // Sort
   const sortBy = filters?.sortBy || 'createdAt';
   const order = filters?.order || 'desc';
-  
+
   applications.sort((a, b) => {
     let comparison = 0;
     if (sortBy === 'createdAt') {
@@ -166,7 +166,7 @@ export async function getGuideApplicationDetails(
   adminId: string,
   guideId: string
 ): Promise<GuideApplicationDetails> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const guide = getMockGuideById(guideId);
   if (!guide) {
@@ -188,8 +188,8 @@ export async function approveGuide(
   guideId: string,
   notes?: string
 ): Promise<Guide> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   const guide = getMockGuideById(guideId);
   if (!guide) {
@@ -203,7 +203,7 @@ export async function approveGuide(
     VerificationStatus.SUBMITTED,
     VerificationStatus.DOCUMENTS_REQUESTED,
   ];
-  
+
   if (!approvableStatuses.includes(guide.verificationStatus)) {
     throw new GuideApprovalError(
       `Cannot approve guide with status: ${guide.verificationStatus}`,
@@ -266,8 +266,8 @@ export async function rejectGuide(
   guideId: string,
   reason: string
 ): Promise<Guide> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   if (!reason || reason.trim().length === 0) {
     throw new GuideApprovalError('Rejection reason is required', 'REASON_REQUIRED');
@@ -285,7 +285,7 @@ export async function rejectGuide(
     VerificationStatus.SUBMITTED,
     VerificationStatus.DOCUMENTS_REQUESTED,
   ];
-  
+
   if (!rejectableStatuses.includes(guide.verificationStatus)) {
     throw new GuideApprovalError(
       `Cannot reject guide with status: ${guide.verificationStatus}`,
@@ -350,8 +350,8 @@ export async function requestAdditionalDocuments(
   guideId: string,
   data: RequestDocumentsDTO
 ): Promise<Guide> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   if (!data.documentTypes || data.documentTypes.length === 0) {
     throw new GuideApprovalError('Document types are required', 'DOCUMENT_TYPES_REQUIRED');
@@ -373,7 +373,7 @@ export async function requestAdditionalDocuments(
     VerificationStatus.SUBMITTED,
     VerificationStatus.DOCUMENTS_REQUESTED,
   ];
-  
+
   if (!requestableStatuses.includes(guide.verificationStatus)) {
     throw new GuideApprovalError(
       `Cannot request documents from guide with status: ${guide.verificationStatus}`,
@@ -441,7 +441,7 @@ export async function requestAdditionalDocuments(
  * @returns ApprovalStats
  */
 export async function getApprovalStats(adminId: string): Promise<ApprovalStats> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const guides = getMockGuides();
   const now = new Date();
@@ -490,7 +490,7 @@ export async function getApprovalStats(adminId: string): Promise<ApprovalStats> 
   // Calculate average approval time (in hours)
   let totalApprovalTime = 0;
   let approvalCount = 0;
-  
+
   for (const guide of approvedGuides) {
     if (guide.verificationProcessedAt && guide.verificationSubmittedAt) {
       totalApprovalTime +=

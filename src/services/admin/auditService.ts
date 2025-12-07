@@ -11,10 +11,10 @@ import {
   getMockAuditLogsForEntity,
 } from '../../repositories/mockData/auditLogs';
 import {
-  getMockAdminById,
   isAuditLoggingActive as isAuditLoggingActiveStore,
   activateAuditLogging as activateAuditLoggingStore,
 } from '../../repositories/mockData/admins';
+import { adminRepository } from '../../db/repositories';
 
 /**
  * Custom error class for audit errors
@@ -36,11 +36,11 @@ export class AuditError extends Error {
  */
 export async function createAuditLog(data: CreateAuditLogDTO): Promise<AuditLog> {
   const auditLog = addMockAuditLog(data);
-  
+
   console.log(
     `[AUDIT] ${data.adminId} performed ${data.action} on ${data.targetType}:${data.targetId}`
   );
-  
+
   return auditLog;
 }
 
@@ -54,7 +54,7 @@ export async function getAuditLogs(
   adminId: string,
   filters?: AuditLogFilters
 ): Promise<PaginatedResult<AuditLog>> {
-  const admin = getMockAdminById(adminId);
+  const admin = await adminRepository.findById(adminId);
   if (!admin) {
     throw new AuditError('Admin not found', 'ADMIN_NOT_FOUND');
   }
@@ -63,7 +63,7 @@ export async function getAuditLogs(
   }
 
   const result = getMockAuditLogsFiltered(filters || {});
-  
+
   return {
     data: result.data,
     total: result.total,
@@ -85,7 +85,7 @@ export async function getEntityAuditHistory(
   targetType: string,
   targetId: string
 ): Promise<AuditLog[]> {
-  const admin = getMockAdminById(adminId);
+  const admin = await adminRepository.findById(adminId);
   if (!admin) {
     throw new AuditError('Admin not found', 'ADMIN_NOT_FOUND');
   }
@@ -109,7 +109,7 @@ export async function isAuditLoggingActive(): Promise<boolean> {
  * @param adminId - Admin ID performing the activation
  */
 export async function activateAuditLogging(adminId: string): Promise<void> {
-  const admin = getMockAdminById(adminId);
+  const admin = await adminRepository.findById(adminId);
   if (!admin) {
     throw new AuditError('Admin not found', 'ADMIN_NOT_FOUND');
   }

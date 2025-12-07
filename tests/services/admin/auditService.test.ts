@@ -64,7 +64,7 @@ describe('Audit Service', () => {
 
     it('should throw error for non-existent admin', async () => {
       await expect(
-        AuditService.getAuditLogs('non-existent-admin')
+        AuditService.getAuditLogs('00000000-0000-0000-0000-000000000000')
       ).rejects.toThrow('Admin not found');
     });
   });
@@ -126,7 +126,7 @@ describe('Audit Service', () => {
 
     it('should throw error for non-existent admin', async () => {
       await expect(
-        AuditService.activateAuditLogging('non-existent-admin')
+        AuditService.activateAuditLogging('00000000-0000-0000-0000-000000000000')
       ).rejects.toThrow('Admin not found');
     });
   });

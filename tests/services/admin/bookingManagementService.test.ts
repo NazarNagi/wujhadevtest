@@ -87,7 +87,7 @@ describe('Booking Management Service', () => {
 
     it('should throw error for non-existent admin', async () => {
       await expect(
-        BookingManagementService.getAllBookings('non-existent-admin')
+        BookingManagementService.getAllBookings('00000000-0000-0000-0000-000000000000')
       ).rejects.toThrow('Admin not found');
     });
   });

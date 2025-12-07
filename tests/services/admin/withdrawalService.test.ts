@@ -138,7 +138,7 @@ describe('Withdrawal Service', () => {
 
     it('should throw error for non-existent admin', async () => {
       await expect(
-        WithdrawalService.getWithdrawalRequests('non-existent-admin')
+        WithdrawalService.getWithdrawalRequests('00000000-0000-0000-0000-000000000000')
       ).rejects.toThrow('Admin not found');
     });
   });
@@ -374,7 +374,7 @@ describe('Withdrawal Service', () => {
 
     it('should throw error for non-existent admin', async () => {
       await expect(
-        WithdrawalService.getWithdrawalStats('non-existent-admin')
+        WithdrawalService.getWithdrawalStats('00000000-0000-0000-0000-000000000000')
       ).rejects.toThrow('Admin not found');
     });
   });

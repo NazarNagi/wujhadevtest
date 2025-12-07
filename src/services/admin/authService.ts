@@ -7,10 +7,9 @@ import * as bcrypt from 'bcrypt';
 import { AdminSession } from '../../models/Admin';
 import { AdminAuthResult } from '../../types/dto/admin/auth';
 import { adminRepository } from '../../db/repositories';
-// Keep mock imports as fallback for non-migrated functions
+// Keep mock imports for session/audit functions that aren't migrated yet
 import {
   getMockAdminByEmail,
-  getMockAdminById,
   updateMockAdmin,
   addMockAdminSession,
   invalidateMockAdminSession,
@@ -142,7 +141,7 @@ export async function loginAdmin(email: string, password: string): Promise<Admin
  * @param adminId - Admin ID
  */
 export async function logoutAdmin(adminId: string): Promise<void> {
-  const admin = getMockAdminById(adminId);
+  const admin = await adminRepository.findById(adminId);
   if (!admin) {
     throw new AdminAuthError('Admin not found', 'NOT_FOUND');
   }
@@ -168,7 +167,7 @@ export async function logoutAdmin(adminId: string): Promise<void> {
  * @returns AdminSession
  */
 export async function getAdminSession(adminId: string): Promise<AdminSession> {
-  const admin = getMockAdminById(adminId);
+  const admin = await adminRepository.findById(adminId);
   if (!admin) {
     throw new AdminAuthError('Admin not found', 'NOT_FOUND');
   }
@@ -204,7 +203,7 @@ export async function changeAdminPassword(
   oldPassword: string,
   newPassword: string
 ): Promise<void> {
-  const admin = getMockAdminById(adminId);
+  const admin = await adminRepository.findById(adminId);
   if (!admin) {
     throw new AdminAuthError('Admin not found', 'NOT_FOUND');
   }
@@ -236,7 +235,7 @@ export async function changeAdminPassword(
  * @returns boolean indicating if this is first login
  */
 export async function isFirstLogin(adminId: string): Promise<boolean> {
-  const admin = getMockAdminById(adminId);
+  const admin = await adminRepository.findById(adminId);
   if (!admin) {
     throw new AdminAuthError('Admin not found', 'NOT_FOUND');
   }

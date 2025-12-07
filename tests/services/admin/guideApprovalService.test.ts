@@ -76,7 +76,7 @@ describe('Guide Approval Service', () => {
 
     it('should throw error for non-existent admin', async () => {
       await expect(
-        GuideApprovalService.getGuideApplications('non-existent-admin')
+        GuideApprovalService.getGuideApplications('00000000-0000-0000-0000-000000000000')
       ).rejects.toThrow('Admin not found');
     });
   });

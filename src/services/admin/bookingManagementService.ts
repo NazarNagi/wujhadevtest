@@ -23,7 +23,7 @@ import {
 import { getMockTripById } from '../../repositories/mockData/trips';
 import { getMockGuideById } from '../../repositories/mockData/guides';
 import { getMockTouristById } from '../../repositories/mockData/tourists';
-import { getMockAdminById } from '../../repositories/mockData/admins';
+import { adminRepository } from '../../db/repositories';
 import { getMockPaymentByBookingId, updateMockPayment } from '../../repositories/mockData/stores';
 import { addMockAuditLog } from '../../repositories/mockData/auditLogs';
 import { addMockNotification } from '../../repositories/mockData/stores';
@@ -46,8 +46,8 @@ export class BookingManagementError extends Error {
 /**
  * Verify admin exists and is active
  */
-function verifyAdmin(adminId: string): void {
-  const admin = getMockAdminById(adminId);
+async function verifyAdmin(adminId: string): Promise<void> {
+  const admin = await adminRepository.findById(adminId);
   if (!admin) {
     throw new BookingManagementError('Admin not found', 'ADMIN_NOT_FOUND');
   }
@@ -144,7 +144,7 @@ export async function getAllBookings(
   adminId: string,
   filters?: BookingManagementFilters
 ): Promise<PaginatedResult<AdminBookingListItem>> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   let bookings = getMockBookings();
 
@@ -236,7 +236,7 @@ export async function getAdminBookingDetails(
   adminId: string,
   bookingId: string
 ): Promise<AdminBookingDetails> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const booking = getMockBookingById(bookingId);
   if (!booking) {
@@ -258,8 +258,8 @@ export async function cancelBookingByAdmin(
   bookingId: string,
   data: AdminCancellationData
 ): Promise<AdminBookingCancellationResult> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   if (!data.reason || data.reason.trim().length === 0) {
     throw new BookingManagementError('Cancellation reason is required', 'REASON_REQUIRED');
@@ -297,7 +297,7 @@ export async function cancelBookingByAdmin(
     if (payment && payment.status === PaymentStatus.COMPLETED) {
       const percentage = data.refundPercentage || 100;
       refundAmount = (booking.totalPrice * percentage) / 100;
-      
+
       updateMockPayment(payment.id, {
         status: PaymentStatus.REFUNDED,
         refundedAt: now,
@@ -372,8 +372,8 @@ export async function processRefund(
   bookingId: string,
   data: RefundData
 ): Promise<RefundResult> {
-  verifyAdmin(adminId);
-  const admin = getMockAdminById(adminId)!;
+  await verifyAdmin(adminId);
+  const admin = await adminRepository.findById(adminId);
 
   const booking = getMockBookingById(bookingId);
   if (!booking) {
@@ -460,7 +460,7 @@ export async function processRefund(
  * @returns Booking statistics
  */
 export async function getBookingStats(adminId: string): Promise<BookingStats> {
-  verifyAdmin(adminId);
+  await verifyAdmin(adminId);
 
   const bookings = getMockBookings();
   const now = new Date();

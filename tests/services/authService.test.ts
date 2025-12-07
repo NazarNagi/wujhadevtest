@@ -139,7 +139,7 @@ describe('Authentication Service', () => {
     });
 
     it('should throw error for non-existent tourist', async () => {
-      await expect(logoutTourist('non-existent-id')).rejects.toThrow(AuthError);
+      await expect(logoutTourist('00000000-0000-0000-0000-000000000000')).rejects.toThrow(AuthError);
     });
   });
 

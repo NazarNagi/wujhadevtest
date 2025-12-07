@@ -82,7 +82,7 @@ describe('Admin Authentication Service', () => {
 
     it('should throw error for non-existent admin', async () => {
       await expect(
-        AdminAuthService.logoutAdmin('non-existent-id')
+        AdminAuthService.logoutAdmin('00000000-0000-0000-0000-000000000000')
       ).rejects.toThrow('Admin not found');
     });
   });

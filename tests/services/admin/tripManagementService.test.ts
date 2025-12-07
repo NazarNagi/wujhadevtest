@@ -63,7 +63,7 @@ describe('Trip Management Service', () => {
 
     it('should throw error for non-existent admin', async () => {
       await expect(
-        TripManagementService.getAllTrips('non-existent-admin')
+        TripManagementService.getAllTrips('00000000-0000-0000-0000-000000000000')
       ).rejects.toThrow('Admin not found');
     });
   });
