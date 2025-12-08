@@ -5,9 +5,7 @@ import { generateToken } from '../utils/jwt';
 import * as touristAuthService from '../../services/tourist/authService';
 import * as guideAuthService from '../../services/guide/authService';
 import * as adminAuthService from '../../services/admin/authService';
-import { getMockTouristById } from '../../repositories/mockData/tourists';
-import { getMockGuideById } from '../../repositories/mockData/guides';
-import { getMockAdminById } from '../../repositories/mockData/admins';
+import { touristRepository, guideRepository, adminRepository } from '../../db/repositories';
 
 // Tourist Registration
 export async function registerTourist(
@@ -254,23 +252,23 @@ export async function getCurrentUser(
 
   switch (user.role) {
     case 'tourist':
-      const tourist = getMockTouristById(user.id);
+      const tourist = await touristRepository.findById(user.id);
       if (tourist) {
-        const { password, resetPasswordToken, resetPasswordExpiry, emailVerificationToken, ...publicTourist } = tourist;
+        const { password, resetPasswordToken, resetPasswordExpiry, emailVerificationToken, ...publicTourist } = tourist as any;
         userData = { ...publicTourist, role: 'tourist' };
       }
       break;
     case 'guide':
-      const guide = getMockGuideById(user.id);
+      const guide = await guideRepository.findById(user.id);
       if (guide) {
-        const { password, resetPasswordToken, resetPasswordExpiry, emailVerificationToken, ...publicGuide } = guide;
+        const { password, resetPasswordToken, resetPasswordExpiry, emailVerificationToken, ...publicGuide } = guide as any;
         userData = { ...publicGuide, role: 'guide' };
       }
       break;
     case 'admin':
-      const admin = getMockAdminById(user.id);
+      const admin = await adminRepository.findById(user.id);
       if (admin) {
-        const { passwordHash, ...publicAdmin } = admin;
+        const { passwordHash, ...publicAdmin } = admin as any;
         userData = { ...publicAdmin, role: 'admin' };
       }
       break;
