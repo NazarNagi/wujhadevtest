@@ -16,8 +16,8 @@ describe('Audit Service', () => {
 
     // Login admin to get valid admin ID and create some audit logs
     const loginResult = await AdminAuthService.loginAdmin(
-      'nazarzomrawi@outlook.com',
-      'AlbahaDownTown0556242696*'
+      'admin@wujha.com',
+      'Admin@wujha1234!'
     );
     adminId = loginResult.admin!.id;
   });
@@ -26,7 +26,7 @@ describe('Audit Service', () => {
     it('should create an audit log entry', async () => {
       const auditLog = await AuditService.createAuditLog({
         adminId,
-        adminEmail: 'nazarzomrawi@outlook.com',
+        adminEmail: 'admin@wujha.com',
         action: 'approve_guide',
         targetType: 'guide',
         targetId: 'guide-001',
@@ -116,8 +116,8 @@ describe('Audit Service', () => {
 
       // Re-login to get admin context
       const loginResult = await AdminAuthService.loginAdmin(
-        'nazarzomrawi@outlook.com',
-        'AlbahaDownTown0556242696*'
+        'admin@wujha.com',
+        'Admin@wujha1234!'
       );
 
       const isActive = await AuditService.isAuditLoggingActive();
