@@ -15,13 +15,13 @@ describe('Admin Authentication Service', () => {
   describe('loginAdmin', () => {
     it('should login successfully with correct credentials', async () => {
       const result = await AdminAuthService.loginAdmin(
-        'nazarzomrawi@outlook.com',
-        'AlbahaDownTown0556242696*'
+        'admin@wujha.com',
+        'Admin@wujha1234!'
       );
 
       expect(result.success).toBe(true);
       expect(result.admin).toBeDefined();
-      expect(result.admin!.email).toBe('nazarzomrawi@outlook.com');
+      expect(result.admin!.email).toBe('admin@wujha.com');
       expect(result.admin!.firstName).toBe('Platform');
       expect(result.admin!.lastName).toBe('Admin');
       expect(result.admin!.role).toBe('super_admin');
@@ -33,22 +33,22 @@ describe('Admin Authentication Service', () => {
     it('should return isFirstLogin as false on subsequent logins', async () => {
       // First login
       const firstResult = await AdminAuthService.loginAdmin(
-        'nazarzomrawi@outlook.com',
-        'AlbahaDownTown0556242696*'
+        'admin@wujha.com',
+        'Admin@wujha1234!'
       );
       expect(firstResult.isFirstLogin).toBe(true);
 
       // Second login
       const secondResult = await AdminAuthService.loginAdmin(
-        'nazarzomrawi@outlook.com',
-        'AlbahaDownTown0556242696*'
+        'admin@wujha.com',
+        'Admin@wujha1234!'
       );
       expect(secondResult.isFirstLogin).toBe(false);
     });
 
     it('should fail with incorrect password', async () => {
       const result = await AdminAuthService.loginAdmin(
-        'nazarzomrawi@outlook.com',
+        'admin@wujha.com',
         'wrongpassword'
       );
 
@@ -59,8 +59,8 @@ describe('Admin Authentication Service', () => {
 
     it('should fail with non-existent email', async () => {
       const result = await AdminAuthService.loginAdmin(
-        'nonexistent@example.com',
-        'AlbahaDownTown0556242696*'
+        'admin@wujha.com',
+        'Admin@wujha1234!'
       );
 
       expect(result.success).toBe(false);
@@ -71,8 +71,8 @@ describe('Admin Authentication Service', () => {
   describe('logoutAdmin', () => {
     it('should logout successfully for existing admin', async () => {
       const loginResult = await AdminAuthService.loginAdmin(
-        'nazarzomrawi@outlook.com',
-        'AlbahaDownTown0556242696*'
+        'admin@wujha.com',
+        'Admin@wujha1234!'
       );
 
       await expect(
@@ -90,8 +90,8 @@ describe('Admin Authentication Service', () => {
   describe('getAdminSession', () => {
     it('should return active session for logged in admin', async () => {
       const loginResult = await AdminAuthService.loginAdmin(
-        'nazarzomrawi@outlook.com',
-        'AlbahaDownTown0556242696*'
+        'admin@wujha.com',
+        'Admin@wujha1234!'
       );
 
       const session = await AdminAuthService.getAdminSession(loginResult.admin!.id);
@@ -111,28 +111,28 @@ describe('Admin Authentication Service', () => {
   describe('changeAdminPassword', () => {
     it('should change password with correct old password', async () => {
       const loginResult = await AdminAuthService.loginAdmin(
-        'nazarzomrawi@outlook.com',
-        'AlbahaDownTown0556242696*'
+        'admin@wujha.com',
+        'Admin@wujha1234!'
       );
 
       await AdminAuthService.changeAdminPassword(
         loginResult.admin!.id,
-        'AlbahaDownTown0556242696*',
-        'NewSecurePassword123!'
+        'admin@wujha.com',
+        'Admin@wujha1234!'
       );
 
       // Verify new password works
       const newLoginResult = await AdminAuthService.loginAdmin(
-        'nazarzomrawi@outlook.com',
-        'NewSecurePassword123!'
+        'admin@wujha.com',
+        'Admin@wujha1234!'
       );
       expect(newLoginResult.success).toBe(true);
     });
 
     it('should fail with incorrect old password', async () => {
       const loginResult = await AdminAuthService.loginAdmin(
-        'nazarzomrawi@outlook.com',
-        'AlbahaDownTown0556242696*'
+        'admin@wujha.com',
+        'Admin@wujha1234!'
       );
 
       await expect(
@@ -146,14 +146,14 @@ describe('Admin Authentication Service', () => {
 
     it('should fail with too short new password', async () => {
       const loginResult = await AdminAuthService.loginAdmin(
-        'nazarzomrawi@outlook.com',
-        'AlbahaDownTown0556242696*'
+        'admin@wujha.com',
+        'Admin@wujha1234!'
       );
 
       await expect(
         AdminAuthService.changeAdminPassword(
           loginResult.admin!.id,
-          'AlbahaDownTown0556242696*',
+          'Admin@wujha1234!',
           'short'
         )
       ).rejects.toThrow('Password must be at least 12 characters');
@@ -168,8 +168,8 @@ describe('Admin Authentication Service', () => {
 
     it('should return false after admin has logged in', async () => {
       await AdminAuthService.loginAdmin(
-        'nazarzomrawi@outlook.com',
-        'AlbahaDownTown0556242696*'
+        'admin@wujha.com',
+        'Admin@wujha1234!'
       );
 
       const result = await AdminAuthService.isFirstLogin('admin-001');
