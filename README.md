@@ -1,316 +1,191 @@
-# WujhaTrip - Tourism Application for Saudi Arabia
+<p align="center">
+  <h1 align="center">🧭 Wujha — Discover Saudi Arabia with Local Guides</h1>
+  <p align="center">A platform connecting tourists with certified local guides for authentic travel experiences across Saudi Arabia.</p>
+</p>
 
-A comprehensive tourism application enabling tourists to discover and book trips with local guides across Saudi Arabia. Full-stack TypeScript application with Next.js frontend and Express.js backend.
+<p align="center">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white"/>
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-000000?style=flat&logo=nextdotjs&logoColor=white"/>
+  <img alt="Express" src="https://img.shields.io/badge/Express.js-404D59?style=flat"/>
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-336791?style=flat&logo=postgresql&logoColor=white"/>
+  <img alt="License" src="https://img.shields.io/badge/license-Educational-blue"/>
+</p>
 
-## 🌟 Features
+---
 
-### For Tourists
-- **Trip Discovery** - Browse, search, and filter trips by destination, category, price
-- **Guest Booking** - Book trips without creating an account
-- **Registered User Booking** - Full booking management with history
-- **Custom Tour Requests** - Request personalized tours from guides
-- **Payment Methods** - Save and manage payment options
-- **Wishlist** - Save favorite trips for later
-- **Reviews** - Rate and review completed trips
+## What is Wujha?
 
-### For Guides
-- **Trip Management** - Create, edit, publish, and manage tours
-- **Booking Management** - Accept, reject, and complete bookings
-- **Availability Scheduling** - Set weekly availability hours
-- **Earnings Dashboard** - Track revenue and completed tours
-- **Withdrawal Requests** - Request payouts to bank accounts
-- **Profile Management** - Showcase bio, languages, specialties
+Saudi Arabia is undergoing a historic transformation under Vision 2030, opening its doors to international tourism for the first time. Yet discovering the country's deep culture, hidden landscapes, and local heritage remains difficult for visitors who lack reliable guidance.
 
-### For Admins
-- **Guide Approval** - Review and approve guide applications
-- **User Management** - Manage tourists and guides
-- **Booking Oversight** - View all bookings across platform
-- **Withdrawal Processing** - Approve/reject withdrawal requests
-- **Review Moderation** - Moderate user reviews
-- **Analytics Dashboard** - Platform-wide statistics
+**Wujha** (وجهة — Arabic for "Destination") bridges that gap. It is a two-sided marketplace where:
 
-## 🛠️ Tech Stack
+- **Tourists** — local and international — browse, discover, and book curated trips and experiences across Saudi Arabia
+- **Local Guides** — certified residents with local knowledge — create and manage their own tours, set availability, and build a sustainable income
 
-### Frontend
-- **Next.js 14** - React framework with App Router
-- **React 18** - UI library
-- **TypeScript** - Type safety
-- **TailwindCSS** - Styling
-- **Zustand** - State management
-- **React Query** - Server state management
-- **Axios** - HTTP client
-- **Lucide React** - Icons
+The platform is built to serve three types of users with distinct needs and dedicated dashboards.
 
-### Backend
-- **Node.js** - Runtime
-- **Express.js** - Web framework
-- **TypeScript** - Type safety
-- **JWT** - Authentication
-- **bcrypt** - Password hashing
-- **PostgreSQL** - Database (with mock data fallback)
+---
 
-### Testing
-- **Jest** - Test framework
-- 49 test files covering services and API endpoints
+## Who is it for?
 
-## 📁 Project Structure
+### 🧳 Tourists
+> Visitors who want to explore Saudi Arabia — from Al-Ula's ancient rock formations and Riyadh's skyline to Asir's mountain villages and the Red Sea coast.
 
-```
-wujhadevtest/
-├── frontend/                    # Next.js Frontend Application
-│   ├── src/
-│   │   ├── app/                 # App Router pages
-│   │   │   ├── (auth)/          # Authentication pages
-│   │   │   │   ├── login/
-│   │   │   │   ├── register/
-│   │   │   │   ├── forgot-password/
-│   │   │   │   └── admin/
-│   │   │   ├── (dashboard)/     # Protected dashboard pages
-│   │   │   │   ├── admin/       # Admin panel (15 pages)
-│   │   │   │   ├── guide/       # Guide dashboard (14 pages)
-│   │   │   │   └── tourist/     # Tourist dashboard (9 pages)
-│   │   │   ├── (public)/        # Public pages (19 pages)
-│   │   │   │   ├── trips/       # Trip listing & details
-│   │   │   │   ├── guides/      # Guide profiles
-│   │   │   │   ├── destinations/
-│   │   │   │   ├── book/        # Guest booking page
-│   │   │   │   └── ...more
-│   │   │   └── page.tsx         # Landing page
-│   │   ├── components/
-│   │   │   ├── layout/          # Header, Footer, DashboardLayout
-│   │   │   ├── ui/              # Reusable UI components
-│   │   │   ├── trips/           # Trip-related components
-│   │   │   └── providers/       # Context providers
-│   │   ├── hooks/api/           # React Query hooks
-│   │   ├── store/               # Zustand stores
-│   │   ├── lib/                 # API client, utilities
-│   │   └── types/               # TypeScript types
-│   └── package.json
-│
-├── src/                         # Backend Application
-│   ├── api/
-│   │   ├── controllers/         # Request handlers (8 files)
-│   │   │   ├── authController.ts
-│   │   │   ├── tripController.ts
-│   │   │   ├── bookingController.ts
-│   │   │   ├── reviewController.ts
-│   │   │   ├── guideController.ts
-│   │   │   ├── touristController.ts
-│   │   │   └── adminController.ts
-│   │   ├── routes/              # API routes (9 files)
-│   │   │   ├── auth.ts          # /api/auth/*
-│   │   │   ├── trips.ts         # /api/trips/*
-│   │   │   ├── bookings.ts      # /api/bookings/*
-│   │   │   ├── reviews.ts       # /api/reviews/*
-│   │   │   ├── guide.ts         # /api/guide/* (protected)
-│   │   │   ├── guides.ts        # /api/guides/* (public)
-│   │   │   ├── tourist.ts       # /api/tourist/*
-│   │   │   └── admin.ts         # /api/admin/*
-│   │   ├── middleware/          # Express middleware
-│   │   └── server.ts            # Express app entry
-│   ├── services/
-│   │   ├── tourist/             # Tourist business logic (14 files)
-│   │   ├── guide/               # Guide business logic (13 files)
-│   │   ├── admin/               # Admin business logic (12 files)
-│   │   └── shared/              # Shared services (5 files)
-│   ├── models/                  # Domain entities (19 models)
-│   ├── repositories/mockData/   # In-memory data store
-│   ├── types/                   # TypeScript types & enums
-│   ├── utils/                   # Utilities
-│   └── db/                      # Database connection & repositories
-│
-├── database/migrations/         # SQL migrations (12 files)
-├── tests/                       # Jest test suites (49 files)
-├── docs/                        # Documentation (14 files)
-└── package.json
-```
+- Search and filter trips by destination, category, price, and date
+- Book instantly without creating an account (guest checkout)
+- Manage saved trips, booking history, and reviews from a personal dashboard
+- Submit custom tour requests to specific guides
 
-## 🚀 Quick Start
+### 🗺️ Guides
+> Saudi residents who want to share their region authentically and build a tourism business.
+
+- Create and publish trips with detailed descriptions, pricing, and available dates
+- Manage incoming booking requests (accept, reject, complete)
+- Set weekly availability and capacity per trip
+- Track earnings and request withdrawals to a bank account
+- Build a public profile with ratings, language skills, and regional specialties
+
+### 🛡️ Platform Administrators
+> The Wujha team managing quality, safety, and trust on the platform.
+
+- Review and approve new guide applications
+- Moderate reviews and resolve disputes
+- Oversee all bookings and platform activity
+- Process guide withdrawal requests
+- Access platform-wide analytics
+
+---
+
+## Core Features
+
+| Feature | Description |
+|---|---|
+| **Trip Discovery** | Search, filter, and explore trips by destination, category, price, and rating |
+| **Guest Checkout** | Book a trip without registering — just name, email, and phone |
+| **Guide Profiles** | Public pages showcasing a guide's bio, experience, languages, and reviews |
+| **Booking Management** | Full lifecycle — pending → confirmed → completed, for both guests and registered users |
+| **Custom Tour Requests** | Tourists can request a personalized private tour from any guide |
+| **Wishlist** | Save trips to review or book later |
+| **Review System** | Verified post-trip reviews with star ratings |
+| **Earnings & Withdrawals** | Guides track revenue and request payouts |
+| **Role-based Access** | Fine-grained permissions per role across every part of the platform |
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js 14 (App Router), React 18, TypeScript, TailwindCSS |
+| State | Zustand (client state), React Query (server state) |
+| Backend | Node.js, Express.js, TypeScript |
+| Auth | JWT, bcrypt |
+| Database | PostgreSQL (production), in-memory mock (development) |
+| Testing | Jest |
+
+---
+
+## Getting Started
 
 ### Prerequisites
-- Node.js 18+
-- npm or yarn
-- PostgreSQL (optional - app works with mock data)
+- Node.js 18 or later
+- npm
+- PostgreSQL (optional — the app runs with mock data by default)
 
-### Installation
+### Install
 
 ```bash
-# Clone and install
-cd wujhadevtest
+# Install backend dependencies
 npm install
 
 # Install frontend dependencies
-cd frontend
-npm install
-cd ..
+cd frontend && npm install && cd ..
 ```
 
-### Running the Application
+### Configure Environment
 
 ```bash
-# Terminal 1: Start Backend API (Port 3001)
-npm run start:api
-
-# Terminal 2: Start Frontend (Port 3000)
-cd frontend
-npm run dev
+# Copy the example file
+cp .env.example .env
 ```
 
-### Access URLs
-- **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:3001
-- **API Health**: http://localhost:3001/api/health
-
-## 🔐 Test Credentials
-
-| Role | Email | Password |
-|------|-------|----------|
-| Tourist | tourist@test.com | Test1234! |
-| Guide | guide@test.com | Test1234! |
-| Admin | admin@test.com | Admin1234! |
-| Pending Guide | pending.guide@test.com | Test1234! |
-
-## 📱 User Flows
-
-### Guest Booking Flow
-1. Browse trips at `/trips`
-2. Click on a trip → View details
-3. Select date and guests → Click "Book Now"
-4. Enter guest info (name, email, phone)
-5. Complete payment
-6. Receive booking confirmation
-
-### Registered User Booking Flow
-1. Login as tourist
-2. Browse and select a trip
-3. Click "Book Now" → Redirects to dashboard booking
-4. Review trip details → Payment → Confirmation
-5. View booking in "My Bookings"
-
-### Guide Workflow
-1. Register as guide → Account is pending
-2. Admin approves guide
-3. Create trips → Set pricing, dates, details
-4. Receive bookings from tourists
-5. Confirm/reject bookings
-6. Complete trips → Earn revenue
-7. Request withdrawals
-
-## 🌐 API Endpoints
-
-### Authentication
-- `POST /api/auth/tourist/register` - Tourist registration
-- `POST /api/auth/guide/register` - Guide registration
-- `POST /api/auth/tourist/login` - Tourist login
-- `POST /api/auth/guide/login` - Guide login
-- `POST /api/auth/admin/login` - Admin login
-- `POST /api/auth/logout` - Logout
-
-### Trips
-- `GET /api/trips` - List trips (with filters)
-- `GET /api/trips/:id` - Get trip details
-- `GET /api/trips/featured` - Get featured trips
-
-### Bookings
-- `POST /api/bookings` - Create booking (authenticated)
-- `POST /api/bookings/guest` - Create guest booking
-- `GET /api/bookings/:id` - Get booking details
-
-### Guides (Public)
-- `GET /api/guides/:id` - Get guide profile
-- `GET /api/guides/:id/trips` - Get guide's trips
-
-### Reviews
-- `GET /api/reviews/trip/:tripId` - Get trip reviews
-- `GET /api/reviews/guide/:guideId` - Get guide reviews
-
-### Protected Routes
-- `/api/tourist/*` - Tourist dashboard endpoints
-- `/api/guide/*` - Guide dashboard endpoints  
-- `/api/admin/*` - Admin panel endpoints
-
-## 📊 Project Statistics
-
-| Category | Count |
-|----------|-------|
-| Backend Source Files | 140 |
-| Frontend Source Files | 109 |
-| Test Files | 49 |
-| Domain Models | 19 |
-| API Controllers | 8 |
-| API Routes | 9 |
-| Services | 44 |
-| Documentation Files | 14 |
-
-## 📝 Configuration
-
-### Environment Variables
+Edit `.env` with your values. The minimum required to run locally:
 
 ```env
-# Backend (.env)
 PORT=3001
-JWT_SECRET=your-secret-key
-JWT_EXPIRES_IN=7d
-CORS_ORIGIN=http://localhost:3000
-
-# Database (optional)
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=wujha_db
-DB_USER=postgres
-DB_PASSWORD=password
+JWT_SECRET=change_this_to_a_random_string
+USE_POSTGRES=false   # set to true only if PostgreSQL is configured
 ```
 
-### Frontend Configuration
+### Run
 
-The frontend connects to the backend API at `http://localhost:3001/api` by default. Configure in `frontend/src/lib/api-client.ts`.
+```bash
+# Terminal 1 — Backend API (http://localhost:3001)
+npm run start:api
 
-## 🧪 Testing
+# Terminal 2 — Frontend (http://localhost:3000)
+cd frontend && npm run dev
+```
+
+The app is ready at **http://localhost:3000**.
+
+---
+
+## Demo Accounts
+
+The development mock data includes the following accounts for testing:
+
+| Role | Email | Password |
+|---|---|---|
+| Tourist | tourist@test.com | Test1234! |
+| Guide (verified) | guide@test.com | Test1234! |
+| Guide (pending) | pending.guide@test.com | Test1234! |
+| Admin | admin@test.com | Admin1234! |
+
+---
+
+## Testing
 
 ```bash
 # Run all tests
 npm test
 
-# Run with coverage
+# Run with coverage report
 npm run test:coverage
-
-# Run specific test file
-npm test -- tests/services/tourist/authService.test.ts
 ```
 
-## 📚 Documentation
+---
 
-See the `docs/` folder for detailed documentation:
-- `ACCESS_CONTROL_MATRIX.md` - Permission matrix
-- `API_CONTRACT.md` - API specifications
-- `BPMN_USE_CASES.md` - Business processes
-- `UI_STRUCTURE.md` - Frontend structure
-- `FEATURE_WORKFLOWS.md` - Feature details
-- `system-architecture.drawio` - Architecture diagram
+## Roadmap
 
-## 🗺️ Roadmap
+### ✅ MVP Complete
+- Role-based authentication (Tourist, Guide, Admin)
+- Trip discovery with search and filters
+- Guest and registered booking flows
+- Guide dashboard (trips, bookings, earnings)
+- Admin panel (approvals, users, withdrawals)
+- Review and rating system
+- Wishlist and payment method management (UI)
 
-### Current Status: MVP Complete ✅
-- [x] User authentication (Tourist, Guide, Admin)
-- [x] Trip browsing and search
-- [x] Trip booking (guest and registered)
-- [x] Guide dashboard
-- [x] Admin panel
-- [x] Review system
-- [x] Payment method management (UI)
+### 🔜 Planned
+- Real payment integration (Stripe / Mada)
+- Email and SMS notifications
+- Arabic language support (RTL)
+- Mobile app (React Native)
+- Firebase / cloud deployment
 
-### Future Enhancements
-- [ ] Real payment integration (Stripe/Mada)
-- [ ] Email notifications
-- [ ] Custom tour request form
-- [ ] Mobile app (React Native)
-- [ ] Multi-language support (Arabic)
-- [ ] Firebase deployment
+---
 
-## 📄 License
+## Contributing
+
+This project is in active development. If you'd like to contribute, please open an issue first to discuss what you'd like to change.
+
+---
+
+## License
 
 This project is for educational and development purposes.
 
 ---
 
-**WujhaTrip** - Discover Saudi Arabia with Local Guides 🇸🇦
+<p align="center"><strong>Wujha</strong> — وجهة · Discover Saudi Arabia 🇸🇦</p>
