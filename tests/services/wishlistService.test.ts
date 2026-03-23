@@ -13,10 +13,12 @@ import {
   WishlistError,
 } from '../../src/services/tourist/wishlistService';
 import { resetMockTourists, getMockTouristById } from '../../src/repositories/mockData/tourists';
+import { resetMockTrips } from '../../src/repositories/mockData/trips';
 
 describe('Wishlist Service', () => {
   beforeEach(() => {
     resetMockTourists();
+    resetMockTrips();
   });
 
   describe('addToWishlist', () => {

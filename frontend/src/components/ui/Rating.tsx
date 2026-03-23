@@ -25,14 +25,17 @@ export function Rating({
   reviewCount,
   className,
 }: RatingProps) {
-  const fullStars = Math.floor(value);
-  const hasHalfStar = value % 1 >= 0.5;
-  const emptyStars = max - fullStars - (hasHalfStar ? 1 : 0);
+  // Handle undefined, null, or NaN values
+  const safeValue = typeof value === 'number' && !isNaN(value) ? Math.max(0, Math.min(value, max)) : 0;
+
+  const fullStars = Math.floor(safeValue);
+  const hasHalfStar = safeValue % 1 >= 0.5;
+  const emptyStars = Math.max(0, max - fullStars - (hasHalfStar ? 1 : 0));
 
   return (
     <div className={cn('flex items-center gap-1', className)}>
       <div className="flex">
-        {[...Array(fullStars)].map((_, i) => (
+        {fullStars > 0 && [...Array(fullStars)].map((_, i) => (
           <Star
             key={`full-${i}`}
             className={cn(sizeClasses[size], 'fill-secondary-500 text-secondary-500')}
@@ -49,7 +52,7 @@ export function Rating({
             />
           </div>
         )}
-        {[...Array(emptyStars)].map((_, i) => (
+        {emptyStars > 0 && [...Array(emptyStars)].map((_, i) => (
           <Star
             key={`empty-${i}`}
             className={cn(sizeClasses[size], 'text-gray-200')}
@@ -58,7 +61,7 @@ export function Rating({
       </div>
       {showValue && (
         <span className="text-sm font-medium text-gray-700">
-          {value.toFixed(1)}
+          {safeValue.toFixed(1)}
         </span>
       )}
       {reviewCount !== undefined && (

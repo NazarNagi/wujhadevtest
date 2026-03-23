@@ -13,8 +13,13 @@ import {
   TripDiscoveryError,
 } from '../../src/services/tourist/tripDiscoveryService';
 import { TripStatus } from '../../src/types/enums';
+import { resetMockTrips } from '../../src/repositories/mockData/trips';
 
 describe('Trip Discovery Service', () => {
+  beforeEach(() => {
+    resetMockTrips();
+  });
+
   describe('searchTrips', () => {
     it('should return all published trips when no filters are provided', async () => {
       const result = await searchTrips({});

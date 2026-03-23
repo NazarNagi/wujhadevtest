@@ -26,7 +26,7 @@ const badgeVariants = cva(
 
 export interface BadgeProps
   extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof badgeVariants> {}
+  VariantProps<typeof badgeVariants> { }
 
 function Badge({ className, variant, ...props }: BadgeProps) {
   return (
@@ -67,18 +67,22 @@ function StatusBadge({ status, className }: StatusBadgeProps) {
       completed: 'success',
       failed: 'danger',
       cancelled: 'secondary',
+      // Account status
+      active: 'success',
+      suspended: 'danger',
     };
     return variants[s] || 'default';
   };
 
-  const formatStatus = (s: string) => {
+  const formatStatus = (s: string | null | undefined) => {
+    if (!s) return 'Unknown';
     return s
       .replace(/_/g, ' ')
       .replace(/\b\w/g, (l) => l.toUpperCase());
   };
 
   return (
-    <Badge variant={getVariant(status)} className={className}>
+    <Badge variant={getVariant(status || '')} className={className}>
       {formatStatus(status)}
     </Badge>
   );

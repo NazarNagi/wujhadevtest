@@ -25,7 +25,7 @@ import { Rating } from '@/components/ui/Rating';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { ErrorState } from '@/components/ui/Empty';
 import {
-  useGuideDetails,
+  useAdminGuide,
   useSuspendGuide,
   useActivateGuide,
   useApproveGuide,
@@ -38,7 +38,7 @@ export default function AdminGuideDetailsPage() {
   const router = useRouter();
   const guideId = params.id as string;
 
-  const { data: guide, isLoading, isError } = useGuideDetails(guideId);
+  const { data: guide, isLoading, isError } = useAdminGuide(guideId);
   const suspendGuide = useSuspendGuide();
   const activateGuide = useActivateGuide();
   const approveGuide = useApproveGuide();

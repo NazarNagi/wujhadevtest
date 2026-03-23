@@ -545,6 +545,235 @@ sequenceDiagram
 
 ---
 
+## 3.5. Trip Creation (Guide)
+
+### Feature Description
+Comprehensive trip creation system allowing verified guides to create and publish trips with complete itineraries and details.
+
+### Actors Involved
+- **Verified Guide** (creates trips)
+- **Trip Management Service**
+- **Database**
+- **Validation Service**
+
+### Preconditions
+- Guide account must be verified (VERIFIED status)
+- Guide must be authenticated
+- All required trip information provided
+
+---
+
+### Main Flow
+1. Guide navigates to "Create Trip" page
+2. System verifies guide verification status
+3. Guide enters trip basic information:
+   - **Title**: Descriptive trip name (min 10 characters)
+   - **Description**: Detailed trip description (50-1000 characters)
+   - **Destination**: Saudi city/location
+   - **Category**: Adventure, Cultural, Family, etc.
+4. Guide sets trip parameters:
+   - **Duration**: Hours and/or days
+   - **Max Participants**: 1-50 people
+   - **Price**: Per person in SAR (min 100 SAR)
+   - **Languages**: Languages offered during trip
+5. Guide uploads trip images (1-5 photos)
+6. Guide defines included/excluded services
+7. Guide sets meeting point:
+   - Location name
+   - Address
+   - GPS coordinates
+   - Instructions
+8. Guide creates itinerary (optional but recommended):
+   - Multiple itinerary items with times
+   - Descriptions and locations
+9. Guide selects available start dates
+10. System validates all trip data:
+    - Required fields present
+    - Price within acceptable range
+    - Images format and size
+    - Meeting point coordinates valid
+11. Guide previews trip
+12. Guide clicks "Publish Trip"
+13. System creates trip record with PUBLISHED status
+14. System generates trip ID
+15. System adds trip to guide's portfolio
+16. System sends confirmation to guide
+17. Trip appears in search results
+18. Guide sees success message
+
+#### Alternative Flows
+**A1: Guide Not Verified**
+- At step 2: Guide verification status is not VERIFIED
+- System returns error: "Guide must be verified to create trips"
+- System shows current verification status
+- Guide cannot proceed
+
+**A2: Validation Errors**
+- At step 10: System detects validation errors
+- System returns specific error messages
+- Guide corrects errors and resubmits
+- Guide can save as draft
+
+**A3: Save as Draft**
+- Guide can save incomplete trip as draft
+- Status set to DRAFT instead of PUBLISHED
+- Trip not visible in public search
+- Guide can complete and publish later
+
+**A4: Image Upload Fails**
+- At step 5: Image service unavailable
+- System allows trip creation without images
+- Guide can add images later
+- Trip shows placeholder images
+
+#### Exception Flows
+**E1: Database Error**
+- System returns 500 error
+- Trip not created
+- Guide data not affected
+- User can retry after system recovery
+
+**E2: Concurrent Edit**
+- Multiple sessions editing same draft
+- System uses last-write-wins
+- Warning shown to guide
+
+#### Postconditions
+- Trip record created in database
+- Trip visible in search (if PUBLISHED)
+- Guide can manage trip from dashboard
+- Analytics tracking initiated
+- Trip appears on guide's profile
+
+#### Business Rules
+- BR1: Only VERIFIED guides can create trips
+- BR2: Minimum price: 100 SAR per person
+- BR3: Maximum participants: 50 people
+- BR4: Trip title must be unique for guide
+- BR5: At least one image recommended
+- BR6: Meeting point coordinates must be in Saudi Arabia
+- BR7: Start dates must be in the future
+- BR8: Trip status defaults to PUBLISHED
+- BR9: Guide languages used if trip languages not specified
+- BR10: Duration must be at least 1 hour
+
+#### API Endpoints
+```
+POST /api/trips
+Headers: { Authorization: Bearer <guide-token> }
+Body: {
+  title: string,
+  description: string,
+  destination: string,
+  durationHours: number,
+  durationDays?: number,
+  maxParticipants: number,
+  price: number,
+  currency?: string,
+  includedServices: string[],
+  excludedServices: string[],
+  meetingPoint: {
+    name: string,
+    address: string,
+    latitude: number,
+    longitude: number,
+    instructions?: string
+  },
+  itinerary?: ItineraryItem[],
+  startDates: Date[],
+  categories: string[],
+  languages?: string[],
+  images?: string[]
+}
+Response: {
+  success: boolean,
+  trip: Trip,
+  message: string
+}
+```
+
+#### Sequence Diagram
+
+```mermaid
+sequenceDiagram
+    participant G as Guide
+    participant F as Frontend
+    participant A as Auth Middleware
+    participant T as Trip Service
+    participant V as Validation Service
+    participant D as Database
+    participant S as Storage Service
+
+    G->>F: Navigate to Create Trip
+    F->>A: Authenticate Request
+    A-->>F: Guide Authenticated
+    F->>T: Check Guide Verification
+    T->>D: Get Guide Details
+    D-->>T: Guide Data (VERIFIED)
+    T-->>F: Verification Confirmed
+    
+    G->>F: Enter Trip Details
+    G->>F: Upload Images
+    F->>S: Upload Trip Images
+    S-->>F: Image URLs
+    
+    G->>F: Click "Publish Trip"
+    F->>T: POST /api/trips
+    T->>A: Verify Guide Token
+    A-->>T: Guide ID Extracted
+    
+    T->>D: Check Guide Verification
+    D-->>T: Guide VERIFIED Status
+    
+    T->>V: Validate Trip Data
+    V->>V: Check Required Fields
+    V->>V: Validate Price Range
+    V->>V: Validate Coordinates
+    V-->>T: Validation Passed
+    
+    T->>T: Generate Trip ID
+    T->>T: Set Status = PUBLISHED
+    T->>T: Set Initial Rating = 0
+    
+    T->>D: Create Trip Record
+    D-->>T: Trip Created
+    
+    T-->>F: Return Trip Details
+    F-->>G: Show Success Message
+    F->>F: Redirect to Trip Page
+```
+
+#### Error Handling
+
+**Unverified Guide Error**:
+```json
+{
+  "success": false,
+  "error": {
+    "code": "GUIDE_NOT_VERIFIED",
+    "message": "Guide must be verified to create trips",
+    "currentStatus": "PENDING"
+  }
+}
+```
+
+**Validation Error**:
+```json
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Invalid trip data provided",
+    "details": [
+      "Price must be at least 100 SAR",
+      "Title must be at least 10 characters"
+    ]
+  }
+}
+```
+
+---
+
 ## 4. Booking Management
 
 ### Feature Description

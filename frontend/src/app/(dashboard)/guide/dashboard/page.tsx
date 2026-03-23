@@ -95,8 +95,8 @@ export default function GuideDashboard() {
                   {profile?.verificationStatus === 'pending'
                     ? 'Submit your documents to start accepting bookings.'
                     : profile?.verificationStatus === 'submitted'
-                    ? 'Your documents are under review. We will notify you soon.'
-                    : 'Additional documents are required. Please check your email.'}
+                      ? 'Your documents are under review. We will notify you soon.'
+                      : 'Additional documents are required. Please check your email.'}
                 </p>
                 {profile?.verificationStatus === 'pending' && (
                   <Link href="/guide/profile">
@@ -131,14 +131,25 @@ export default function GuideDashboard() {
                 </div>
               )}
             </div>
-            <Link href="/guide/trips/new">
+            {needsVerification ? (
               <Button
-                className="bg-white text-primary-700 hover:bg-gray-100"
+                className="bg-white/50 text-primary-700 cursor-not-allowed"
                 leftIcon={<Plus className="h-4 w-4" />}
+                disabled
+                onClick={() => alert('Please complete your verification before creating trips. An admin will review your account shortly.')}
               >
                 Create Trip
               </Button>
-            </Link>
+            ) : (
+              <Link href="/guide/trips/new">
+                <Button
+                  className="bg-white text-primary-700 hover:bg-gray-100"
+                  leftIcon={<Plus className="h-4 w-4" />}
+                >
+                  Create Trip
+                </Button>
+              </Link>
+            )}
           </div>
         </div>
 
@@ -266,19 +277,33 @@ export default function GuideDashboard() {
 
         {/* Quick Actions */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Link href="/guide/trips/new">
-            <Card hover className="p-6">
+          {needsVerification ? (
+            <Card className="p-6 opacity-60 cursor-not-allowed" onClick={() => alert('Please complete your verification before creating trips. An admin will review your account shortly.')}>
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-primary-100">
-                  <Plus className="h-6 w-6 text-primary-600" />
+                <div className="p-3 rounded-xl bg-gray-200">
+                  <Plus className="h-6 w-6 text-gray-400" />
                 </div>
                 <div>
-                  <h3 className="font-medium text-gray-900">Create Trip</h3>
-                  <p className="text-sm text-gray-500">Add new experience</p>
+                  <h3 className="font-medium text-gray-500">Create Trip</h3>
+                  <p className="text-sm text-gray-400">Verification required</p>
                 </div>
               </div>
             </Card>
-          </Link>
+          ) : (
+            <Link href="/guide/trips/new">
+              <Card hover className="p-6">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-xl bg-primary-100">
+                    <Plus className="h-6 w-6 text-primary-600" />
+                  </div>
+                  <div>
+                    <h3 className="font-medium text-gray-900">Create Trip</h3>
+                    <p className="text-sm text-gray-500">Add new experience</p>
+                  </div>
+                </div>
+              </Card>
+            </Link>
+          )}
           <Link href="/guide/trips">
             <Card hover className="p-6">
               <div className="flex items-center gap-4">

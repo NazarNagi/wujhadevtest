@@ -136,7 +136,7 @@ describe('Guide Booking Management Service', () => {
         dateFrom: new Date('2024-03-01'),
         dateTo: new Date('2024-03-30'),
       });
-      
+
       bookings.forEach(b => {
         const tripDate = new Date(b.tripDate);
         expect(tripDate.getTime()).toBeGreaterThanOrEqual(new Date('2024-03-01').getTime());
@@ -147,7 +147,7 @@ describe('Guide Booking Management Service', () => {
     it('should support pagination', async () => {
       const page1 = await getMyBookings(testGuideId, { page: 1, limit: 1 });
       const page2 = await getMyBookings(testGuideId, { page: 2, limit: 1 });
-      
+
       expect(page1.length).toBeLessThanOrEqual(1);
       // If there are more than 1 booking, page2 should be different
     });
@@ -192,7 +192,7 @@ describe('Guide Booking Management Service', () => {
       addMockBooking({
         id: 'booking-other-001',
         bookingReference: 'WJ-OTHER-001',
-        tripId: 'trip-002', // Different guide's trip
+        tripId: 'trip-004', // trip-004 belongs to guide-002, not guide-001
         guideId: 'guide-002',
         touristId: 'tourist-001',
         bookingType: BookingType.TRIP,
@@ -264,7 +264,7 @@ describe('Guide Booking Management Service', () => {
 
     it('should return confirmed future bookings', async () => {
       const upcomingBookings = await getUpcomingBookings(testGuideId);
-      
+
       upcomingBookings.forEach(b => {
         expect(b.status).toBe(BookingStatus.CONFIRMED);
         expect(new Date(b.tripDate).getTime()).toBeGreaterThan(Date.now());
@@ -349,7 +349,7 @@ describe('Guide Booking Management Service', () => {
       addMockBooking({
         id: 'booking-other-guide',
         bookingReference: 'WJ-OTH-001',
-        tripId: 'trip-002',
+        tripId: 'trip-004', // trip-004 belongs to guide-002, not guide-001
         guideId: 'guide-002',
         touristId: 'tourist-001',
         bookingType: BookingType.TRIP,
@@ -414,7 +414,7 @@ describe('Guide Booking Management Service', () => {
 
     it('should reject a pending booking', async () => {
       const rejected = await rejectBooking(testGuideId, 'booking-to-reject', 'Schedule conflict');
-      
+
       expect(rejected.status).toBe(BookingStatus.CANCELLED);
       expect(rejected.cancellationReason).toBe('Schedule conflict');
     });
@@ -429,7 +429,7 @@ describe('Guide Booking Management Service', () => {
       addMockBooking({
         id: 'booking-other-guide-reject',
         bookingReference: 'WJ-OTH-REJ',
-        tripId: 'trip-002',
+        tripId: 'trip-004', // trip-004 belongs to guide-002, not guide-001
         guideId: 'guide-002',
         touristId: 'tourist-001',
         bookingType: BookingType.TRIP,
@@ -494,7 +494,7 @@ describe('Guide Booking Management Service', () => {
 
     it('should cancel a confirmed booking', async () => {
       const result = await cancelBooking(testGuideId, 'booking-to-cancel', 'Emergency');
-      
+
       expect(result.status).toBe('cancelled');
       expect(result.refundAmount).toBe(850);
     });
@@ -767,7 +767,7 @@ describe('Guide Booking Management Service', () => {
 
         const newTime = new Date('2024-03-29T14:00:00');
         const updated = await proposeAlternativeTime(testGuideId, 'custom-booking-propose', newTime);
-        
+
         expect(updated.startDateTime.getTime()).toBe(newTime.getTime());
       });
 

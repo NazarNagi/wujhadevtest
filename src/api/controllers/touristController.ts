@@ -51,9 +51,25 @@ export async function getBookings(
 
   const bookings = await touristBookingService.getMyBookings(touristId, filters);
 
+  // Get total count of bookings for this tourist (without pagination)
+  const allBookings = await touristBookingService.getMyBookings(touristId, {
+    status: filters.status,
+    dateFrom: filters.dateFrom,
+    dateTo: filters.dateTo,
+  });
+
+  const total = allBookings.length;
+  const totalPages = Math.ceil(total / filters.limit);
+
   res.json({
     success: true,
-    data: bookings,
+    data: {
+      data: bookings,
+      total,
+      page: filters.page,
+      limit: filters.limit,
+      totalPages,
+    },
   });
 }
 

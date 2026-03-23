@@ -314,8 +314,8 @@ export default function GuideProfilePage() {
                     if (!isAuthenticated) {
                       router.push(`/register?redirect=/guides/${guideId}`);
                     } else {
-                      // TODO: Open custom tour request form
-                      alert('Custom tour request feature coming soon!');
+                      // Navigate to custom booking page
+                      router.push(`/book/custom?guideId=${guideId}`);
                     }
                   }}
                 >

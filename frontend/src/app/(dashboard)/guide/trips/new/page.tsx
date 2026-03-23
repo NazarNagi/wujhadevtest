@@ -16,6 +16,9 @@ import {
   Image as ImageIcon,
   Save,
   Eye,
+  AlertCircle,
+  ShieldAlert,
+  Calendar,
 } from 'lucide-react';
 import Link from 'next/link';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -23,7 +26,9 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
+import { PageSpinner } from '@/components/ui/Spinner';
 import { useCreateTrip } from '@/hooks/api/useTrips';
+import { useGuideProfile } from '@/hooks/api/useGuide';
 import { KSA_DESTINATIONS, TRIP_CATEGORIES, SUPPORTED_LANGUAGES } from '@/types';
 
 const tripSchema = z.object({
@@ -35,6 +40,7 @@ const tripSchema = z.object({
   price: z.number().min(50, 'Minimum price is 50 SAR'),
   includedServices: z.array(z.string()).min(1, 'Add at least one included service'),
   excludedServices: z.array(z.string()),
+  startDates: z.array(z.string()).min(1, 'Add at least one available date'),
   meetingPoint: z.object({
     name: z.string().min(1, 'Meeting point name is required'),
     address: z.string().min(1, 'Address is required'),
@@ -49,8 +55,12 @@ type TripForm = z.infer<typeof tripSchema>;
 export default function CreateTripPage() {
   const router = useRouter();
   const createTrip = useCreateTrip();
+  const { data: profile, isLoading: profileLoading } = useGuideProfile();
   const [includedInput, setIncludedInput] = useState('');
   const [excludedInput, setExcludedInput] = useState('');
+  const [dateInput, setDateInput] = useState('');
+
+  const needsVerification = profile && profile.verificationStatus !== 'verified';
 
   const {
     register,
@@ -63,6 +73,7 @@ export default function CreateTripPage() {
     defaultValues: {
       includedServices: [],
       excludedServices: [],
+      startDates: [],
       categories: [],
       languages: [],
       durationHours: 4,
@@ -73,8 +84,20 @@ export default function CreateTripPage() {
 
   const includedServices = watch('includedServices');
   const excludedServices = watch('excludedServices');
+  const startDates = watch('startDates');
   const categories = watch('categories');
   const languages = watch('languages');
+
+  const addDate = () => {
+    if (dateInput && !startDates.includes(dateInput)) {
+      setValue('startDates', [...startDates, dateInput].sort());
+      setDateInput('');
+    }
+  };
+
+  const removeDate = (date: string) => {
+    setValue('startDates', startDates.filter((d) => d !== date));
+  };
 
   const addIncluded = () => {
     if (includedInput.trim()) {
@@ -118,10 +141,71 @@ export default function CreateTripPage() {
     try {
       await createTrip.mutateAsync(data);
       router.push('/guide/trips');
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to create trip:', error);
+      const message = error?.response?.data?.error?.message || error?.message || 'Failed to create trip. Please try again.';
+      alert(message);
     }
   };
+
+  const onError = (formErrors: any) => {
+    console.error('Form validation errors:', formErrors);
+    const errorMessages = Object.entries(formErrors)
+      .map(([field, error]: [string, any]) => `${field}: ${error?.message || 'Invalid'}`)
+      .join('\n');
+    alert('Please fix the following errors:\n\n' + errorMessages);
+  };
+
+  // Show loading state
+  if (profileLoading) {
+    return (
+      <DashboardLayout>
+        <PageSpinner />
+      </DashboardLayout>
+    );
+  }
+
+  // Show verification required message for unverified guides
+  if (needsVerification) {
+    return (
+      <DashboardLayout>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <div className="max-w-md text-center">
+            <div className="mx-auto w-16 h-16 rounded-full bg-yellow-100 flex items-center justify-center mb-6">
+              <ShieldAlert className="h-8 w-8 text-yellow-600" />
+            </div>
+            <h1 className="text-2xl font-bold text-gray-900 mb-3">
+              Verification Required
+            </h1>
+            <p className="text-gray-600 mb-6">
+              You need to be verified by an admin before you can create trips.
+              {profile?.verificationStatus === 'pending' && (
+                <span> Please complete your profile and submit your verification documents.</span>
+              )}
+              {profile?.verificationStatus === 'submitted' && (
+                <span> Your verification is under review. We'll notify you once it's approved.</span>
+              )}
+            </p>
+            <div className="flex gap-3 justify-center">
+              <Link href="/guide/dashboard">
+                <Button variant="outline">
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                  Back to Dashboard
+                </Button>
+              </Link>
+              {profile?.verificationStatus === 'pending' && (
+                <Link href="/guide/profile">
+                  <Button>
+                    Complete Profile
+                  </Button>
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout>
@@ -145,7 +229,7 @@ export default function CreateTripPage() {
               Preview
             </Button>
             <Button
-              onClick={handleSubmit(onSubmit)}
+              onClick={handleSubmit(onSubmit, onError)}
               isLoading={createTrip.isPending}
               leftIcon={<Save className="h-4 w-4" />}
             >
@@ -154,7 +238,7 @@ export default function CreateTripPage() {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={handleSubmit(onSubmit, onError)} className="space-y-6">
           {/* Basic Info */}
           <Card>
             <CardHeader>
@@ -231,6 +315,61 @@ export default function CreateTripPage() {
             </CardContent>
           </Card>
 
+          {/* Available Dates */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Available Dates</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-gray-500">
+                Add the dates when this trip is available for booking. Tourists will see these dates when booking.
+              </p>
+              <div className="flex gap-2">
+                <Input
+                  type="date"
+                  value={dateInput}
+                  min={new Date().toISOString().split('T')[0]}
+                  onChange={(e) => setDateInput(e.target.value)}
+                  leftIcon={<Calendar className="h-5 w-5" />}
+                  className="flex-1"
+                />
+                <Button type="button" onClick={addDate} leftIcon={<Plus className="h-4 w-4" />}>
+                  Add Date
+                </Button>
+              </div>
+              {startDates.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {startDates.map((date) => (
+                    <Badge
+                      key={date}
+                      variant="secondary"
+                      className="flex items-center gap-1 px-3 py-1"
+                    >
+                      {new Date(date).toLocaleDateString('en-US', {
+                        weekday: 'short',
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric'
+                      })}
+                      <button
+                        type="button"
+                        onClick={() => removeDate(date)}
+                        className="ml-1 hover:text-red-500"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </Badge>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-gray-400 italic">No dates added yet</p>
+              )}
+              {errors.startDates && (
+                <p className="text-sm text-red-500">{errors.startDates.message}</p>
+              )}
+            </CardContent>
+          </Card>
+
           {/* Categories & Languages */}
           <Card>
             <CardHeader>
@@ -245,11 +384,10 @@ export default function CreateTripPage() {
                       key={category}
                       type="button"
                       onClick={() => toggleCategory(category)}
-                      className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                        categories.includes(category)
-                          ? 'bg-primary-600 text-white'
-                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                      }`}
+                      className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${categories.includes(category)
+                        ? 'bg-primary-600 text-white'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        }`}
                     >
                       {category}
                     </button>
@@ -268,11 +406,10 @@ export default function CreateTripPage() {
                       key={language}
                       type="button"
                       onClick={() => toggleLanguage(language)}
-                      className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                        languages.includes(language)
-                          ? 'bg-primary-600 text-white'
-                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                      }`}
+                      className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${languages.includes(language)
+                        ? 'bg-primary-600 text-white'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        }`}
                     >
                       {language}
                     </button>

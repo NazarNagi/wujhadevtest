@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { body } from 'express-validator';
-import { asyncHandler, validate, authenticate } from '../middleware';
+import { asyncHandler, validate, authenticate, requireRole } from '../middleware';
 import * as bookingController from '../controllers/bookingController';
 
 const router = Router();
@@ -16,6 +16,7 @@ const createBookingValidation = [
 router.post(
   '/',
   authenticate,
+  requireRole('tourist'),  // Only tourists can create bookings
   validate(createBookingValidation),
   asyncHandler(bookingController.createBooking)
 );
@@ -43,6 +44,7 @@ router.get(
 router.put(
   '/:id/cancel',
   authenticate,
+  requireRole('tourist'),  // Only tourists can cancel bookings
   asyncHandler(bookingController.cancelBooking)
 );
 

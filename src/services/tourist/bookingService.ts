@@ -55,10 +55,26 @@ export async function createBooking(touristId: string, data: CreateBookingDTO): 
     throw new BookingError('Tourist not found', 'TOURIST_NOT_FOUND');
   }
 
+  // Verify user has tourist role (defense in depth)
+  if (tourist.role !== 'TOURIST') {
+    throw new BookingError(
+      'Only tourists can create trip bookings',
+      'INVALID_USER_ROLE'
+    );
+  }
+
   // Get trip
   const trip = getMockTripById(data.tripId);
   if (!trip) {
     throw new BookingError('Trip not found', 'TRIP_NOT_FOUND');
+  }
+
+  // Prevent guides from booking their own trips
+  if (trip.guideId === touristId) {
+    throw new BookingError(
+      'Guides cannot book their own trips',
+      'SELF_BOOKING_NOT_ALLOWED'
+    );
   }
 
   // Validate booking
@@ -95,7 +111,7 @@ export async function createBooking(touristId: string, data: CreateBookingDTO): 
     numberOfPeople: data.numberOfPeople,
     totalPrice,
     currency: trip.currency,
-    status: BookingStatus.PENDING,
+    status: BookingStatus.CONFIRMED, // Auto-confirm for demo mode (no real payment processing)
     bookingDate: new Date(),
     tripDate: new Date(data.tripDate),
     specialRequests: data.specialRequests,
@@ -105,6 +121,13 @@ export async function createBooking(touristId: string, data: CreateBookingDTO): 
 
   // Save booking
   addMockBooking(booking);
+
+  // Update trip's current participants count
+  const { updateMockTrip } = require('../../repositories/mockData/trips');
+  updateMockTrip(data.tripId, {
+    currentParticipants: trip.currentParticipants + data.numberOfPeople,
+    updatedAt: new Date(),
+  });
 
   return booking;
 }
@@ -302,6 +325,16 @@ export async function cancelBooking(
   const ticket = getMockTicketByBookingId(bookingId);
   if (ticket) {
     updateMockTicket(ticket.id, { status: TicketStatus.CANCELLED });
+  }
+
+  // Update trip's current participants count
+  const trip = getMockTripById(booking.tripId);
+  if (trip) {
+    const { updateMockTrip } = require('../../repositories/mockData/trips');
+    updateMockTrip(booking.tripId, {
+      currentParticipants: Math.max(0, trip.currentParticipants - booking.numberOfPeople),
+      updatedAt: new Date(),
+    });
   }
 
   // Get tourist for email

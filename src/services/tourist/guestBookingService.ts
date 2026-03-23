@@ -107,7 +107,7 @@ export async function createGuestBooking(data: CreateGuestBookingDTO): Promise<{
     numberOfPeople: data.numberOfPeople,
     totalPrice,
     currency: trip.currency,
-    status: BookingStatus.PENDING,
+    status: BookingStatus.CONFIRMED, // Auto-confirm for demo mode (no real payment processing)
     bookingDate: new Date(),
     tripDate: new Date(data.tripDate),
     specialRequests: data.specialRequests,
@@ -117,6 +117,13 @@ export async function createGuestBooking(data: CreateGuestBookingDTO): Promise<{
 
   // Save booking
   addMockBooking(booking);
+
+  // Update trip's current participants count
+  const { updateMockTrip } = require('../../repositories/mockData/trips');
+  updateMockTrip(data.tripId, {
+    currentParticipants: trip.currentParticipants + data.numberOfPeople,
+    updatedAt: new Date(),
+  });
 
   // Create payment intent
   const expiresAt = new Date();

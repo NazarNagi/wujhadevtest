@@ -24,8 +24,14 @@ describe('Guide Trip Management Service', () => {
   beforeEach(() => {
     resetMockGuides();
     // Reset trips to initial state by removing any trips added in tests
-    const initialTripCount = 11; // Number of trips in initial mock data
-    mockTrips.length = initialTripCount;
+    // Keep only the initial 10 trips (trip-001 through trip-010)
+    const initialTripIds = [
+      'trip-001', 'trip-002', 'trip-003', 'trip-004', 'trip-005',
+      'trip-006', 'trip-007', 'trip-008', 'trip-009', 'trip-010'
+    ];
+    // Properly filter to avoid undefined holes in the array
+    const filteredTrips = mockTrips.filter(trip => trip && initialTripIds.includes(trip.id));
+    mockTrips.splice(0, mockTrips.length, ...filteredTrips);
   });
 
   describe('createTrip', () => {
